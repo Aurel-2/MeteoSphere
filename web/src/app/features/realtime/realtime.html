@@ -1,0 +1,373 @@
+<div class="rt-page" [class.mobile-view]="isMobile">
+
+  <!-- ─── PDF LOADING OVERLAY ─── -->
+  <div class="pdf-overlay" *ngIf="isExportingPDF">
+    <div class="pdf-modal">
+      <mat-icon class="spin-icon">autorenew</mat-icon>
+      <div>Génération du PDF...</div>
+    </div>
+  </div>
+
+  <!-- ─── HEADER ─── -->
+  <header class="rt-header">
+
+    <div class="header-left">
+      <div class="logo-badge">
+        <span class="logo-icon">🌦️</span>
+        <div>
+          <h1>WeatherOps</h1>
+          <span class="subtitle">Realtime Monitoring</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-center">
+      <div class="status-pill" [class.live]="onlineStations > 0">
+        <span class="pulse-dot"></span>
+        {{ onlineStations > 0 ? 'LIVE' : 'OFFLINE' }}
+      </div>
+      <div class="last-update">
+        Dernière MAJ: {{ lastUpdate | date:'short' }}
+      </div>
+    </div>
+
+    <div class="header-right">
+      <button class="icon-btn" (click)="loadData()">
+        <mat-icon>refresh</mat-icon>
+      </button>
+
+      <button class="icon-btn" (click)="toggleTheme()">
+        <mat-icon>dark_mode</mat-icon>
+      </button>
+
+      <button class="icon-btn" (click)="toggleFullscreen()">
+        <mat-icon>fullscreen</mat-icon>
+      </button>
+
+      <button class="icon-btn" (click)="exportCSV()">
+        <mat-icon>download</mat-icon>
+      </button>
+
+      <button class="icon-btn" (click)="exportPDF()">
+        <mat-icon>picture_as_pdf</mat-icon>
+      </button>
+    </div>
+
+  </header>
+
+  <!-- ─── ALERTS ─── -->
+  <div class="alerts-strip" *ngIf="alerts.length">
+    <div class="alert-item"
+         *ngFor="let a of alerts"
+         [ngClass]="'alert-' + a.level">
+
+      <mat-icon>{{ a.icon }}</mat-icon>
+      <span>{{ a.message }}</span>
+
+      <button class="close-alert" (click)="dismissAlert(a)">✕</button>
+    </div>
+  </div>
+
+  <!-- ─── KPI STRIP ─── -->
+  <div class="kpi-strip">
+
+    <div class="kpi-card">
+      <div class="kpi-icon">🌡️</div>
+      <div class="kpi-body">
+        <div class="kpi-label">Température</div>
+        <div class="kpi-value">{{ avgTemp | number:'1.1-1' }}°C</div>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-icon">💧</div>
+      <div class="kpi-body">
+        <div class="kpi-label">Humidité</div>
+        <div class="kpi-value">{{ avgHumidity | number:'1.0-0' }}%</div>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-icon">💨</div>
+      <div class="kpi-body">
+        <div class="kpi-label">Vent</div>
+        <div class="kpi-value">{{ avgWind | number:'1.0-0' }} km/h</div>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-icon">🌬️</div>
+      <div class="kpi-body">
+        <div class="kpi-label">Rafales</div>
+        <div class="kpi-value">{{ maxGust | number:'1.0-0' }}</div>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-icon">🌧️</div>
+      <div class="kpi-body">
+        <div class="kpi-label">Précip.</div>
+        <div class="kpi-value">{{ avgPrecip | number:'1.1-1' }}</div>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-icon">📡</div>
+      <div class="kpi-body">
+        <div class="kpi-label">Stations</div>
+        <div class="kpi-value">{{ onlineStations }}/{{ stations.length }}</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─── MAIN ─── -->
+  <div class="rt-main">
+
+    <!-- MAP -->
+    <div class="rt-map-block">
+
+      <div id="realtime-map" class="rt-map"></div>
+
+      <canvas id="weatherCanvas" class="weather-overlay"></canvas>
+
+      <div class="map-legend">
+        <div class="legend-item" *ngFor="let l of tempLegend">
+          <span class="legend-dot" [style.background]="l.color"></span>
+          {{ l.label }}
+        </div>
+      </div>
+
+      <div class="map-controls">
+        <button class="ctrl-btn" [class.active]="mapMode==='markers'" (click)="setMapMode('markers')">Markers</button>
+        <button class="ctrl-btn" [class.active]="mapMode==='heat'" (click)="setMapMode('heat')">Heat</button>
+        <button class="ctrl-btn" [class.active]="mapMode==='wind'" (click)="setMapMode('wind')">Vent</button>
+        <button class="ctrl-btn" [class.active]="mapMode==='precip'" (click)="setMapMode('precip')">Pluie</button>
+      </div>
+
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="rt-right-panel">
+
+      <!-- Animation -->
+      <div class="panel-block">
+        <div class="block-title">Animation météo</div>
+
+        <div class="anim-btns">
+          <button class="anim-btn" (click)="setWeatherAnim('rain')">Pluie</button>
+          <button class="anim-btn" (click)="setWeatherAnim('snow')">Neige</button>
+          <button class="anim-btn" (click)="setWeatherAnim('wind')">Vent</button>
+          <button class="anim-btn" (click)="setWeatherAnim('storm')">Orage</button>
+          <button class="anim-btn" (click)="setWeatherAnim('none')">Off</button>
+        </div>
+
+        <div class="anim-intensity">
+          <label>Intensité</label>
+          <input type="range" min="1" max="10"
+                 [(ngModel)]="animIntensity"
+                 (input)="updateAnimIntensity()">
+          <span>{{ animIntensity }}</span>
+        </div>
+      </div>
+
+      <!-- Timeline -->
+      <div class="panel-block">
+
+        <div class="block-title">Timeline 24h</div>
+
+        <div class="timeline-controls">
+          <button class="tl-btn" (click)="timelineStop()">⏸</button>
+          <button class="tl-btn" (click)="timelinePlay()">▶</button>
+
+          <div class="tl-time">
+            {{ tlCurrentTime | date:'shortTime' }}
+          </div>
+
+          <div class="tl-speed">x{{ tlSpeed }}</div>
+        </div>
+
+        <input class="tl-slider"
+               type="range"
+               [max]="timeline24h.length-1"
+               [(ngModel)]="tlIndex"
+               (input)="onTimelineSeek()">
+
+        <canvas id="miniTimelineChart" class="mini-chart"></canvas>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ─── CHARTS ROW ─── -->
+  <div class="charts-row">
+
+    <div class="chart-block">
+      <div class="block-header">
+        <div class="block-title">Température</div>
+      </div>
+      <canvas id="tempChart"></canvas>
+    </div>
+
+    <div class="chart-block">
+      <div class="block-header">
+        <div class="block-title">Humidité / Précipitations</div>
+      </div>
+      <canvas id="humidChart"></canvas>
+    </div>
+
+    <div class="chart-block">
+      <div class="block-header">
+        <div class="block-title">Vent / Pression</div>
+      </div>
+      <canvas id="windChart"></canvas>
+    </div>
+
+  </div>
+
+  <!-- ─── TABLE ─── -->
+  <div class="table-section">
+
+    <div class="table-toolbar">
+
+      <div class="search-box">
+        <mat-icon>search</mat-icon>
+        <input [(ngModel)]="searchQuery" (input)="applyFilter()" placeholder="Rechercher station...">
+      </div>
+
+      <div class="toolbar-filters">
+        <input type="number" [(ngModel)]="filterTempMin" (input)="applyFilter()" placeholder="Temp min">
+      </div>
+
+      <div class="toolbar-right">
+        <span class="results-count">{{ filteredStations.length }} résultats</span>
+      </div>
+
+    </div>
+
+    <div class="table-wrapper">
+      <table class="rt-table">
+
+        <thead>
+          <tr>
+            <th (click)="setSortBy('name')">Station</th>
+            <th (click)="setSortBy('temp')">Temp</th>
+            <th (click)="setSortBy('humidity')">Hum</th>
+            <th (click)="setSortBy('wind')">Vent</th>
+            <th>Rafales</th>
+            <th>Pression</th>
+            <th>Pluie</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let s of pagedStations"
+              (click)="selectStation(s)">
+
+            <td class="station-name-cell">
+              <span class="station-dot"></span>
+              {{ s.stationName || s.stationCode }}
+            </td>
+
+            <td>{{ s.temp ?? '—' }}°</td>
+            <td>{{ s.humidity ?? '—' }}%</td>
+            <td>{{ s.windSpeed ?? '—' }}</td>
+            <td>{{ s.windGust ?? '—' }}</td>
+            <td>{{ s.pressure ?? '—' }}</td>
+            <td>{{ s.precipIntensity ?? '—' }}</td>
+
+            <td>
+              <span class="status-badge"
+                    [ngClass]="stationStatus(s)">
+                {{ stationStatus(s) }}
+              </span>
+            </td>
+
+            <td class="action-cell">
+              <button class="action-btn" (click)="focusOnMap(s); $event.stopPropagation()">
+                <mat-icon>place</mat-icon>
+              </button>
+            </td>
+
+          </tr>
+        </tbody>
+
+      </table>
+    </div>
+
+    <!-- PAGINATION -->
+    <div class="pagination">
+      <button class="page-btn" (click)="prevPage()">‹</button>
+
+      <button class="page-btn"
+              *ngFor="let p of pageNumbers"
+              [class.active]="p === currentPage"
+              (click)="goToPage(p)">
+        {{ p }}
+      </button>
+
+      <button class="page-btn" (click)="nextPage()">›</button>
+
+      <div class="page-info">
+        Page {{ currentPage }} / {{ totalPages }}
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─── DETAIL PANEL ─── -->
+  <div class="detail-overlay" *ngIf="selectedStation" (click)="closePanel()"></div>
+
+  <div class="detail-panel" *ngIf="selectedStation">
+
+    <div class="detail-header">
+
+      <div class="detail-title">
+        <span class="detail-dot"></span>
+        <div>
+          <h2>{{ selectedStation.stationName }}</h2>
+          <code>{{ selectedStation.stationCode }}</code>
+        </div>
+      </div>
+
+      <button class="close-btn" (click)="closePanel()">✕</button>
+
+    </div>
+
+    <div class="detail-grid">
+
+      <div class="detail-metric">
+        <div class="dm-label">Température</div>
+        <div class="dm-val">{{ selectedStation.temp }}°C</div>
+      </div>
+
+      <div class="detail-metric">
+        <div class="dm-label">Humidité</div>
+        <div class="dm-val">{{ selectedStation.humidity }}%</div>
+      </div>
+
+      <div class="detail-metric">
+        <div class="dm-label">Vent</div>
+        <div class="dm-val">{{ selectedStation.windSpeed }} km/h</div>
+      </div>
+
+      <div class="detail-metric">
+        <div class="dm-label">Pression</div>
+        <div class="dm-val">{{ selectedStation.pressure }} hPa</div>
+      </div>
+
+    </div>
+
+    <div class="wind-rose-block">
+      <canvas id="windRose" width="160" height="160"></canvas>
+    </div>
+
+    <div class="detail-history">
+      <canvas id="historyChart"></canvas>
+    </div>
+
+  </div>
+
+</div>

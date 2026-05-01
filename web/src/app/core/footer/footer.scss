@@ -1,0 +1,12 @@
+.footer-simple {
+	display: flex;
+	gap: 24px;
+	justify-content: center;
+	padding: 16px;
+	font-size: 14px;
+	color: var(--app-header-text);
+	background: var(--app-header-bg);
+	border-top: 1px solid color-mix(in srgb, var(--app-header-text) 15%, transparent);
+	position: static;
+}
+

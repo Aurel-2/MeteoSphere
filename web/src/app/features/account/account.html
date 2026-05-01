@@ -1,0 +1,149 @@
+<div class="account-container">
+  <section class="section">
+
+    <div class="section-header">
+      <h2>Mon compte</h2>
+      <span>Gérez vos informations personnelles</span>
+    </div>
+
+    <div *ngIf="loading" class="loading">
+      <div class="loading-spinner"></div>
+      Chargement...
+    </div>
+
+    <div *ngIf="error" class="error-msg">
+      <span class="error-icon">!</span>
+      {{ error }}
+    </div>
+
+    <div class="card" *ngIf="!loading">
+
+      <div class="avatar-row">
+        <div class="avatar">
+          {{ (profile.firstName?.[0] ?? '') + (profile.lastName?.[0] ?? '') | uppercase }}
+        </div>
+        <div class="avatar-info">
+          <p class="avatar-name">{{ profile.firstName }} {{ profile.lastName }}</p>
+          <p class="avatar-email">{{ profile.email }}</p>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      @if (loading) {
+        <p class="state-text">Chargement du profil...</p>
+      }
+
+      <div class="form-grid">
+
+        <label>
+          <span>Prénom</span>
+
+          <input
+            [(ngModel)]="profile.firstName"
+            [readonly]="!isEditing"
+            [class.readonly]="!isEditing"
+            placeholder="Votre prénom"
+          />
+
+        </label>
+
+        <label>
+          <span>Nom</span>
+
+          <input
+            [(ngModel)]="profile.lastName"
+            [readonly]="!isEditing"
+            [class.readonly]="!isEditing"
+            placeholder="Votre nom"
+          />
+        </label>
+
+        <label class="field-full">
+          <span>Email <span class="badge-readonly">non modifiable</span></span>
+          <input
+            [(ngModel)]="profile.email"
+            [readonly]="true"
+            class="readonly"
+            placeholder="Votre email"
+          />
+
+        </label>
+
+      </div>
+
+      @if (error) {
+        <p class="state-text state-error" role="alert">{{ error }}</p>
+      }
+
+      <div class="actions">
+
+
+        <button class="btn-primary" (click)="isEditing ? saveProfile() : toggleEdit()">
+          {{ isEditing ? 'Enregistrer les modifications' : 'Modifier mon profil' }}
+        </button>
+
+        <button class="btn-ghost" *ngIf="isEditing" (click)="toggleEdit()">
+          Annuler
+        </button>
+
+        <button class="btn-danger" *ngIf="!isEditing" (click)="logout()">
+
+          Se déconnecter
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <section class="section">
+
+    <div class="section-header">
+      <h2>Mes favoris</h2>
+      <span>{{ favorites.length }} station{{ favorites.length > 1 ? 's' : '' }}</span>
+    </div>
+
+    <div class="card">
+
+      @if (favoritesLoading) {
+        <p class="state-text">Chargement des favoris...</p>
+      } @else if (favorites.length === 0) {
+        <div class="empty-state">
+          <p>Aucune station en favori pour le moment.</p>
+          <button class="primary" type="button" (click)="goToStations()">Explorer les stations</button>
+        </div>
+      } @else {
+        <ul class="favorite-list">
+          @for (favorite of favorites; track $index) {
+            <li class="favorite-item">
+              <div class="favorite-meta">
+                <strong>{{ getFavoriteStationName(favorite) }}</strong>
+                <span>
+                  {{ favorite.station?.stationCode || 'Code indisponible' }} -
+                  {{ favorite.station?.deptCode || 'N/A' }}
+                </span>
+              </div>
+
+              <button
+                class="danger"
+                type="button"
+                [disabled]="!getFavoriteStationId(favorite) || removingFavoriteId === getFavoriteStationId(favorite)"
+                (click)="removeFavorite(getFavoriteStationId(favorite))"
+              >
+                {{ removingFavoriteId === getFavoriteStationId(favorite) ? 'Suppression...' : 'Retirer' }}
+              </button>
+            </li>
+          }
+        </ul>
+      }
+
+      @if (favoritesError) {
+        <p class="state-text state-error" role="alert">{{ favoritesError }}</p>
+      }
+
+    </div>
+
+  </section>
+</div>

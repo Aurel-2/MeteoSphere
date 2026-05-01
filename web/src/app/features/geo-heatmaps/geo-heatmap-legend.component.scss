@@ -1,0 +1,124 @@
+.legend {
+  display: grid;
+  gap: 10px;
+}
+
+.legend-bar-wrap {
+  position: relative;
+  height: 26px;
+  display: flex;
+  align-items: center;
+}
+
+.legend-label {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #334155;
+  text-align: center;
+}
+
+.legend-bar {
+  position: absolute;
+  inset: 4px 0;
+  height: 18px;
+  width: 100%;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+}
+
+.legend-bar__selection {
+  position: absolute;
+  top: 4px;
+  height: 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.32);
+  box-shadow: inset 0 0 0 2px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.4);
+  pointer-events: none;
+}
+
+.legend-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  pointer-events: none;
+}
+
+.legend-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid rgba(30, 41, 59, 0.78);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
+  pointer-events: auto;
+  cursor: ew-resize;
+}
+
+.legend-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid rgba(30, 41, 59, 0.78);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
+  pointer-events: auto;
+  cursor: ew-resize;
+}
+
+.legend-range::-webkit-slider-runnable-track {
+  height: 26px;
+  background: transparent;
+}
+
+.legend-range::-moz-range-track {
+  height: 26px;
+  background: transparent;
+}
+
+.legend-values {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.legend-active-values {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #475569;
+}
+
+:host-context(body.theme-dark) .legend-label,
+:host-context(body.theme-dark) .legend-values,
+:host-context(body.theme-dark) .legend-active-values {
+	color: #cbd5e1;
+}
+
+:host-context(body.theme-dark) .legend-bar {
+	border-color: rgba(148, 163, 184, 0.32);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+:host-context(body.theme-dark) .legend-bar__selection {
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 0 0 2px rgba(226, 232, 240, 0.18), 0 0 0 1px rgba(15, 23, 42, 0.5);
+}
+
+:host-context(body.theme-dark) .legend-range::-webkit-slider-thumb {
+  background: #0f172a;
+  border-color: rgba(226, 232, 240, 0.85);
+}
+
+:host-context(body.theme-dark) .legend-range::-moz-range-thumb {
+  background: #0f172a;
+  border-color: rgba(226, 232, 240, 0.85);
+}

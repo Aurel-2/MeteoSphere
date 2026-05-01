@@ -1,0 +1,262 @@
+// Fond pour le thème Bleu profond
+
+.theme-deepblue,
+.theme-deepblue html,
+.theme-deepblue body,
+.theme-deepblue app-root,
+.theme-deepblue .page-content {
+	background: #23528a !important;
+	color: #fff !important;
+}
+
+.theme-deepblue .header,
+.theme-deepblue .header-shell,
+.theme-deepblue mat-toolbar {
+	background: #285b8e !important;
+	color: #fff !important;
+}
+
+.theme-deepblue .side-menu,
+.theme-deepblue .side-menu-backdrop {
+	background: #285b8e !important;
+	color: #fff !important;
+}
+
+.theme-deepblue .mat-card,
+.theme-deepblue .card,
+.theme-deepblue .mat-menu-panel,
+.theme-deepblue .mat-menu-content,
+.theme-deepblue .mat-select-panel,
+.theme-deepblue .mat-option,
+.theme-deepblue .mat-list,
+.theme-deepblue .mat-list-item,
+.theme-deepblue .mat-expansion-panel,
+.theme-deepblue .mat-expansion-panel-header {
+	background: #2e5a99 !important;
+	color: #fff !important;
+	border-radius: 12px;
+}
+
+.theme-deepblue .mat-button,
+.theme-deepblue .mat-raised-button,
+.theme-deepblue .mat-flat-button,
+.theme-deepblue .mat-stroked-button,
+.theme-deepblue .mat-fab,
+.theme-deepblue .mat-mini-fab {
+	background: #23528a !important;
+	color: #fff !important;
+	border-radius: 8px;
+}
+
+.theme-deepblue .mat-form-field-appearance-fill .mat-form-field-flex,
+.theme-deepblue .mat-form-field-appearance-outline .mat-form-field-outline {
+	background: #2e5a99 !important;
+	color: #fff !important;
+}
+
+.theme-deepblue .mat-input-element,
+.theme-deepblue input,
+.theme-deepblue textarea {
+	background: #285b8e !important;
+	color: #fff !important;
+}
+
+.theme-deepblue .mat-tab-group .mat-tab-label,
+.theme-deepblue .mat-tab-group .mat-tab-label-active {
+	color: #fff !important;
+}
+
+.theme-deepblue .mat-divider,
+.theme-deepblue hr {
+	border-color: #3a6bb3 !important;
+}
+
+.theme-deepblue .mat-badge-content {
+	background: #fbbc05 !important;
+	color: #23528a !important;
+}
+
+.theme-deepblue .mat-icon,
+.theme-deepblue mat-icon {
+	color: #fff !important;
+}
+.page-content {
+	padding-top: calc(
+		var(--app-header-height) + var(--app-sticky-gap)
+	);
+	padding-right: 0;
+	flex: 1 1 auto;
+	min-height: calc(100vh - var(--app-header-height) - var(--app-footer-height));
+}
+
+app-root {
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+	--app-sidebar-width: 120px;
+}
+
+app-footer {
+	margin-top: auto;
+}
+
+.side-menu {
+	position: fixed;
+	top: var(--app-header-height);
+	bottom: var(--app-footer-height);
+	right: 0;
+	width: var(--app-sidebar-width);
+	background: var(--app-card-bg);
+	border-left: 1px solid var(--app-card-border);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 18px;
+	padding: 18px 12px;
+	z-index: 800;
+	overflow: auto;
+	transform: translateX(100%);
+	opacity: 0;
+	pointer-events: none;
+	transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.side-menu-backdrop {
+	position: fixed;
+	top: var(--app-header-height);
+	bottom: var(--app-footer-height);
+	left: 0;
+	right: 0;
+	border: none;
+	background: rgba(15, 23, 42, 0.15);
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 0.2s ease;
+	z-index: 700;
+}
+
+:host.app-menu-open .side-menu {
+	transform: translateX(0);
+	opacity: 1;
+	pointer-events: auto;
+}
+
+:host.app-menu-open .side-menu-backdrop {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+:host.app-menu-open .page-content {
+	padding-right: var(--app-sidebar-width);
+}
+
+
+.side-menu a {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	color: var(--app-muted);
+	font-size: 12px;
+	text-decoration: none;
+	font-weight: 600;
+	transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.side-menu a:hover {
+	color: var(--app-primary);
+	transform: translateY(-1px);
+}
+
+.side-menu a.is-active {
+	color: var(--app-primary);
+}
+
+.menu-icon {
+	font-size: 20px;
+}
+
+.side-menu-title {
+	font-size: 10px;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: color-mix(in srgb, var(--app-muted) 80%, transparent);
+	font-weight: 700;
+	align-self: stretch;
+	text-align: center;
+	margin-top: 6px;
+}
+
+.side-menu-group {
+	display: grid;
+	gap: 8px;
+	width: 100%;
+}
+
+.side-menu-button {
+	border: 1px solid color-mix(in srgb, var(--app-card-border) 70%, transparent);
+	background: color-mix(in srgb, var(--app-card-bg) 90%, transparent);
+	color: var(--app-muted);
+	font-size: 11px;
+	font-weight: 600;
+	padding: 6px 8px;
+	border-radius: 10px;
+	cursor: pointer;
+	transition: color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.side-menu-button:hover {
+	color: var(--app-primary);
+	border-color: color-mix(in srgb, var(--app-primary) 45%, transparent);
+	transform: translateY(-1px);
+}
+
+.side-menu-button.is-active {
+	color: var(--app-primary);
+	border-color: color-mix(in srgb, var(--app-primary) 60%, transparent);
+	background: color-mix(in srgb, var(--app-primary) 12%, transparent);
+}
+
+.side-menu-details {
+	width: 100%;
+	border-top: 1px solid color-mix(in srgb, var(--app-card-border) 70%, transparent);
+	padding-top: 10px;
+}
+
+.side-menu-summary {
+	list-style: none;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	font-size: 11px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: color-mix(in srgb, var(--app-muted) 80%, transparent);
+	cursor: pointer;
+	padding: 4px 2px 8px;
+}
+
+.side-menu-summary::-webkit-details-marker {
+	display: none;
+}
+
+.summary-icon {
+	font-size: 16px;
+	transition: transform 0.2s ease;
+}
+
+.side-menu-details[open] .summary-icon {
+	transform: rotate(180deg);
+}
+
+@media (max-width: 900px) {
+	.side-menu {
+		display: none;
+	}
+
+	.page-content {
+		padding-right: 0;
+	}
+}

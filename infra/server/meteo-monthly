@@ -1,0 +1,4 @@
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+0 6 27 * * root cd /opt/meteosphere && mkdir -p etl/logs && docker compose run --rm etl python pipelines/orchestrator.py --pipeline monthly >> /opt/meteosphere/etl/logs/monthly-cron.log 2>&1

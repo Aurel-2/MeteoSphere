@@ -1,0 +1,100 @@
+<!--<h3 class="title">Historique météo à cette date depuis 1875</h3>-->
+<mat-card class="weather-container" [class.weather-container--loading]="loading">
+  <div class="weather-content">
+    <ng-container *ngIf="data; else loadingBlock">
+      <div class="summary-flex-row">
+        <div class="stats">
+          <mat-card class="stat">
+            <mat-icon class="icon pluie">water_drop</mat-icon>
+            <div>
+              <div><span class="indicator-label pluie">Pluie</span> <b>{{ data.pluieMoyenne | number:'1.0-2' }}</b> mm</div>
+              <div class="record">Record : <b>{{ data.recordPluieJour | number:'1.0-2' }}</b> mm
+                <span class="record-date" *ngIf="data.dateRecordPluieJour">({{ data.dateRecordPluieJour | date:'dd/MM/yyyy' }})</span>
+              </div>
+            </div>
+          </mat-card>
+          <mat-card class="stat">
+            <mat-icon class="icon humidite">water</mat-icon>
+            <div>
+              <div><span class="indicator-label humidite">Humidité</span> <b>{{ data.humiditeMoyenne | number:'1.0-2' }}</b> %</div>
+              <div class="record">Record : <b>{{ data.recordHumidite | number:'1.0-2' }}</b> %
+                <span class="record-date" *ngIf="data.dateRecordHumidite">({{ data.dateRecordHumidite | date:'dd/MM/yyyy' }})</span>
+              </div>
+            </div>
+          </mat-card>
+          <mat-card class="stat">
+            <mat-icon class="icon neige">ac_unit</mat-icon>
+            <div>
+              <div><span class="indicator-label neige">Neige</span> <b>{{ data.neigeMoyenne | number:'1.0-2' }}</b> mm</div>
+              <div class="record">Record : <b>{{ data.recordNeige | number:'1.0-2' }}</b> mm
+                <span class="record-date" *ngIf="data.dateRecordNeige">({{ data.dateRecordNeige | date:'dd/MM/yyyy' }})</span>
+              </div>
+            </div>
+          </mat-card>
+          <mat-card class="stat">
+            <mat-icon class="icon vent">air</mat-icon>
+            <div>
+              <div><span class="indicator-label vent">Vent</span> <b>{{ data.ventMoyen | number:'1.0-2' }}</b> km/h</div>
+              <div class="record">Record : <b>{{ data.recordVent | number:'1.0-2' }}</b> km/h
+                <span class="record-date" *ngIf="data.dateRecordVent">({{ data.dateRecordVent | date:'dd/MM/yyyy' }})</span>
+              </div>
+            </div>
+          </mat-card>
+        </div>
+        <div class="thermo-layout">
+          <div class="thermo-side thermo-left">
+            <div class="record-high">
+              <span style="color:#d32f2f;font-size:1.1em;vertical-align:middle;">&#8593;</span>
+              Record : <b>{{ data.tempRecordChaud | number:'1.0-2' }}°</b>
+              <span class="record-date" *ngIf="data.dateTempRecordChaud">({{ data.dateTempRecordChaud | date:'dd/MM/yyyy' }})</span>
+            </div>
+            <div class="record-low">
+              <span style="color:#2196f3;font-size:1.1em;vertical-align:middle;">&#8595;</span>
+              Record : <b>{{ data.tempRecordFroid | number:'1.0-2' }}°</b>
+              <span class="record-date" *ngIf="data.dateTempRecordFroid">({{ data.dateTempRecordFroid | date:'dd/MM/yyyy' }})</span>
+            </div>
+          </div>
+          <div class="thermo-center">
+            <div class="thermometer">
+              <div class="thermo-tube"></div>
+              <div class="thermo-bulb"></div>
+            </div>
+          </div>
+          <div class="thermo-side thermo-right">
+            <div class="avg-high">Moyenne haute <b>{{ data.tempMaxMoyenne | number:'1.0-2' }}°</b></div>
+            <div class="avg-low">Moyenne basse <b>{{ data.tempMinMoyenne | number:'1.0-2' }}°</b></div>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+    <ng-template #loadingBlock>
+      <div class="weather-loading-state">
+        <mat-progress-spinner color="primary" mode="indeterminate" diameter="48" strokeWidth="5"></mat-progress-spinner>
+        <div class="global-loader-text weather-loading-text">Chargement des données météo...</div>
+      </div>
+    </ng-template>
+  </div>
+
+  <div *ngIf="loading && data" class="weather-loading-overlay" aria-live="polite">
+    <div class="weather-skeleton" aria-hidden="true">
+      <div class="weather-skeleton__stats">
+        <div class="weather-skeleton__stat" *ngFor="let _ of [1, 2, 3, 4]">
+          <span class="weather-skeleton__icon"></span>
+          <div class="weather-skeleton__lines">
+            <span class="weather-skeleton__line weather-skeleton__line--title"></span>
+            <span class="weather-skeleton__line weather-skeleton__line--text"></span>
+          </div>
+        </div>
+      </div>
+      <div class="weather-skeleton__thermo">
+        <span class="weather-skeleton__line weather-skeleton__line--record"></span>
+        <div class="weather-skeleton__thermo-core">
+          <span class="weather-skeleton__tube"></span>
+          <span class="weather-skeleton__bulb"></span>
+        </div>
+        <span class="weather-skeleton__line weather-skeleton__line--record weather-skeleton__line--short"></span>
+      </div>
+    </div>
+    <span class="weather-loading-overlay__label">Actualisation de la région...</span>
+  </div>
+</mat-card>

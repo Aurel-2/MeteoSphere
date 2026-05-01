@@ -1,0 +1,61 @@
+server:
+  http_listen_port: 9080
+  grpc_listen_port: 0
+
+clients:
+  - url: http://loki:3100/loki/api/v1/push
+
+scrape_configs:
+  # --- Logs de l'ETL ---
+  - job_name: meteosphere_etl
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: etl
+          env: production
+          __path__: /var/log/etl/*.log
+
+    pipeline_stages:
+      - json:
+          expressions:
+            level: level
+            ts: timestamp
+            msg: message
+            pipeline: pipeline
+            table: table
+      - timestamp:
+          source: ts
+          format: RFC3339
+      - labels:
+          level:
+          pipeline:
+          table:
+      - output:
+          source: msg
+
+  # --- Logs du ML (LightGBM) ---
+  - job_name: meteosphere_ml
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: ml
+          env: production
+          __path__: /var/log/ml/*.log
+
+    pipeline_stages:
+      - json:
+          expressions:
+            level: level
+            ts: timestamp
+            msg: message
+            model: model_name
+      - timestamp:
+          source: ts
+          format: RFC3339
+      - labels:
+          level:
+          model:
+      - output:
+          source: msg

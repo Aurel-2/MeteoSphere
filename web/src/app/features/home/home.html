@@ -1,0 +1,990 @@
+<!-- Loader overlay -->
+<div *ngIf="isLoadingMainData" class="global-loader-overlay">
+  <mat-progress-spinner
+    color="primary"
+    mode="indeterminate"
+    diameter="70"
+    strokeWidth="8"
+  ></mat-progress-spinner>
+  <div class="global-loader-text">Chargement des données météo...</div>
+</div>
+
+<!-- Main wrapper for sidebar + content -->
+<div class="home-main-wrapper">
+  <!-- Menu latéral gauche -->
+  <app-side-menu
+    (currentClick)="scrollToCurrentSection()"
+    (hourlyClick)="scrollToHourlySection()"
+    (monthlyClick)="scrollToMonthlyTrendsSection()"
+    (trendsClick)="scrollToDailyTrendsSection()"
+    (mapsClick)="scrollToMapSection()"
+    (detailsClick)="scrollToDetailsSection()"
+    (newsClick)="scrollToAlertsSection()"
+    (scrollTopClick)="scrollToTop()"
+    (refreshClick)="refreshPage()"
+  ></app-side-menu>
+  <div class="home-container" [class.home-container--region-switching]="isRegionSwitching">
+    <section
+      class="current-card scroll-target"
+      id="current-section"
+      [ngStyle]="currentCardThemeStyle"
+    >
+      <div class="current-main">
+        <div class="current-city">
+          <h1>{{ selectedRegionName }}</h1>
+          <span class="current-update">{{ formattedUpdateDate }}</span>
+          <span *ngIf="isRegionSwitching" class="region-loading-pill"
+            >Mise à jour des données régionales...</span
+          >
+        </div>
+        <div class="current-meta">
+          <div class="current-condition">
+            <span class="current-icon">{{ current.icon }}</span>
+            <div>
+              <div class="current-text">{{ current.condition }}</div>
+              <div class="current-feels">{{ current.feelsLike }}</div>
+            </div>
+          </div>
+          <div class="current-temp">
+            <div class="temp-value">{{ current.temp }}</div>
+            <div class="temp-range">
+              <mat-icon style="vertical-align: middle; color: #d32f2f">arrow_upward</mat-icon>{{
+              current.high.replace('↑','') }} ·
+              <mat-icon color="primary" style="vertical-align: middle">arrow_downward</mat-icon>{{
+              current.low.replace('↓','') }}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="current-highlights">
+        <div *ngFor="let item of highlights" class="highlight-card">
+          <mat-icon>{{ item.icon }}</mat-icon>
+          <div>
+            <div class="highlight-value">{{ item.value }}</div>
+            <div class="highlight-label">{{ item.label }}</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- partie carte bloc 2-->
+    <section class="section map-section scroll-target" id="map-section">
+      <div class="section-header">
+        <h2>Carte de France</h2>
+        <span>Régions et stations météo</span>
+      </div>
+      <div class="map-card">
+        <div class="map-legend">
+          <div class="map-title">Carte interactive des régions</div>
+          <div class="map-subtitle">
+            Cliquez sur une région pour afficher ses stations, puis sur un marqueur pour les données
+            météo et la température maximale observée.
+          </div>
+        </div>
+        <div class="map-actions">
+          <div class="region-chips">
+            <button
+              class="region-chip"
+              *ngFor="let region of regions"
+              [class.active]="region.id === selectedRegionId"
+              [disabled]="isRegionSwitching"
+              (click)="selectRegion(region.id, { panToRegion: true })"
+            >
+              {{ region.name }}
+            </button>
+          </div>
+          <div class="region-meta">
+            <div class="region-selected">
+              Région sélectionnée : <strong>{{ selectedRegionName }}</strong>
+            </div>
+            <div class="region-count">{{ selectedRegionStations.length }} station(s) météo</div>
+            <div *ngIf="isRegionSwitching" class="region-loading-inline">
+              Actualisation en cours
+            </div>
+            <div *ngIf="!selectedRegionStations.length" class="no-stations-message">
+              Aucune station météo trouvée pour cette région.
+            </div>
+          </div>
+        </div>
+        <div class="map-visual" aria-label="Carte de France">
+          <!-- Boutons zoom +/− et barre de recherche avec loupe -->
+          <div
+            style="
+              position: absolute;
+              top: 20px;
+              right: 356px;
+              z-index: 10000;
+              display: flex;
+              flex-direction: column;
+              gap: 16px;
+              overflow: visible;
+            "
+          >
+            <div
+              class="map-zoom-controls"
+              style="
+                display: flex;
+                flex-direction: column;
+                gap: 0;
+                background: #fff;
+                border-radius: 12px;
+                box-shadow: 0 2px 8px #0002;
+                border: 2px solid #1976d2;
+                overflow: visible;
+              "
+            >
+              <button
+                (click)="zoomIn()"
+                style="
+                  background: none;
+                  border: none;
+                  width: 48px;
+                  height: 36px;
+                  font-size: 1.6em;
+                  cursor: pointer;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                "
+              >
+                <span style="font-size: 1.6em; font-weight: bold; color: #1976d2">+</span>
+                <script>
+                  console.log('Zoom In Clicked');
+                </script>
+              </button>
+              <button
+                (click)="zoomOut()"
+                style="
+                  background: none;
+                  border: none;
+                  width: 48px;
+                  height: 36px;
+                  font-size: 1.6em;
+                  cursor: pointer;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                "
+              >
+                <span style="font-size: 1.6em; font-weight: bold; color: #1976d2">−</span>
+                <script>
+                  console.log('Zoom Out Clicked');
+                </script>
+              </button>
+            </div>
+            <div
+              class="station-search-bar"
+              style="
+                display: flex;
+                align-items: center;
+                background: #fff;
+                border-radius: 12px;
+                box-shadow: 0 2px 8px #0002;
+                border: 2px solid #1976d2;
+                padding: 8px 12px;
+                gap: 8px;
+                width: 180px;
+                overflow: visible;
+              "
+            >
+              <span style="font-size: 1.5em; color: #1976d2; margin-right: 6px">&#128269;</span>
+              <input
+                type="text"
+                [(ngModel)]="stationSearch"
+                (input)="onStationSearch()"
+                placeholder="Rechercher une station..."
+                style="
+                  border: none;
+                  outline: none;
+                  font-size: 1em;
+                  padding: 6px 10px;
+                  border-radius: 6px;
+                  background: #f5faff;
+                  color: #1976d2;
+                  width: 120px;
+                "
+              />
+              <button
+                *ngIf="stationSearch"
+                (click)="stationSearch = ''; onStationSearch()"
+                style="background: none; border: none; cursor: pointer; margin-left: 4px"
+              >
+                <mat-icon style="color: #888; font-size: 18px">close</mat-icon>
+              </button>
+            </div>
+          </div>
+          <!-- Résultats de recherche -->
+          <div
+            *ngIf="stationSearch && filteredStations.length > 0"
+            style="
+              position: absolute;
+              top: 120px;
+              left: 356px;
+              z-index: 9999;
+              background: #fff;
+              border-radius: 8px;
+              box-shadow: 0 2px 8px #0002;
+              padding: 8px 12px;
+              max-height: 180px;
+              overflow-y: auto;
+              margin-top: 6px;
+              width: 220px;
+            "
+          >
+            <div
+              *ngFor="let station of filteredStations"
+              (click)="focusOnStation(station)"
+              style="
+                padding: 6px 8px;
+                cursor: pointer;
+                border-radius: 6px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                transition: background 0.2s;
+              "
+              [ngStyle]="{'background': hoveredStation === station ? '#e3f2fd' : '#f5faff'}"
+              (mouseenter)="hoveredStation = station"
+              (mouseleave)="hoveredStation = null"
+            >
+              <mat-icon style="color: #1976d2; font-size: 18px">place</mat-icon>
+              <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+                <span style="font-size: 1em">{{ station.name }}</span>
+                <span
+                  style="font-size: 0.82em; color: #b91c1c; font-weight: 600"
+                  *ngIf="isStationUnavailable(station)"
+                  >{{ getStationSearchStatus(station) }}</span
+                >
+              </div>
+              <span style="font-size: 0.92em; color: #888; margin-left: auto"
+                >{{ station.code }}</span
+              >
+            </div>
+          </div>
+          <div
+            *ngIf="stationSearch && filteredStations.length === 0"
+            style="
+              position: absolute;
+              top: 120px;
+              left: 20px;
+              z-index: 9999;
+              background: #fff;
+              border-radius: 8px;
+              box-shadow: 0 2px 8px #0002;
+              padding: 8px 12px;
+              color: #b71c1c;
+              font-size: 0.98em;
+            "
+          >
+            Aucune station trouvée.
+          </div>
+          <div #franceMap class="map-canvas" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="region-switch-block">
+      <ng-container
+        *ngComponentOutlet="geoHeatmapsComponent; inputs: { regionName: selectedRegionName, stations: selectedRegionStations, regionAverages: latestRegionAverages, allRegions: regions, allRegionAverages: allRegionAverages }"
+      ></ng-container>
+    </div>
+
+    <!-- partie prévision heure par heure bloc 3 invisible-->
+
+    <!-- partie alertes météo bloc 4-->
+
+    <section class="section scroll-target" id="alerts" *ngIf="alerts.length">
+      <div class="section-header">
+        <h2>Recommandations météo</h2>
+        <span>Alertes et conseils locaux</span>
+      </div>
+      <div class="alert-card" *ngFor="let alert of alerts" [attr.data-level]="alert.level">
+        <div class="alert-icon">⚠️</div>
+        <div>
+          <div class="alert-title">{{ alert.title }}</div>
+          <div class="alert-desc">{{ alert.description }}</div>
+          <div class="alert-details" *ngIf="expandedAlertId === alert.id">
+            {{ alert.details }}
+            <div class="alert-reco-grid">
+              <!-- Parapluie -->
+              <div class="alert-reco-block">
+                <div class="alert-reco-icon">☂️</div>
+                <div class="alert-reco-title">Parapluie</div>
+                <div
+                  class="alert-reco-status"
+                  [style.color]="(alert.rain ?? 0) > 10 ? '#3b82f6' : '#22c55e'"
+                >
+                  <span
+                    class="alert-reco-dot"
+                    [style.background]="(alert.rain ?? 0) > 10 ? '#3b82f6' : '#22c55e'"
+                  ></span>
+                  {{ (alert.rain ?? 0) > 10 ? 'Nécessaire' : 'Inutile' }}
+                </div>
+              </div>
+              <!-- Extérieur -->
+              <div class="alert-reco-block">
+                <div class="alert-reco-icon">🏃‍♂️</div>
+                <div class="alert-reco-title">Extérieur</div>
+                <div
+                  class="alert-reco-status"
+                  [style.color]="(alert.temp ?? 0) > 10 && (alert.rain ?? 0) < 10 ? '#22c55e' : '#f59e42'"
+                >
+                  <span
+                    class="alert-reco-dot"
+                    [style.background]="(alert.temp ?? 0) > 10 && (alert.rain ?? 0) < 10 ? '#22c55e' : '#f59e42'"
+                  ></span>
+                  {{ (alert.temp ?? 0) > 10 && (alert.rain ?? 0) < 10 ? 'Excellent' : 'À éviter' }}
+                </div>
+              </div>
+              <!-- Vêtements -->
+              <div class="alert-reco-block">
+                <div class="alert-reco-icon">🧥</div>
+                <div class="alert-reco-title">Vêtements</div>
+                <div
+                  class="alert-reco-status"
+                  [style.color]="(alert.temp ?? 0) > 15 ? '#3b82f6' : '#f59e42'"
+                >
+                  <span
+                    class="alert-reco-dot"
+                    [style.background]="(alert.temp ?? 0) > 15 ? '#3b82f6' : '#f59e42'"
+                  ></span>
+                  {{ (alert.temp ?? 0) > 15 ? 'Tenue légère' : 'Veste conseillée' }}
+                </div>
+              </div>
+              <!-- Conseil prioritaire -->
+              <div class="alert-reco-block alert-reco-block--action">
+                <div class="alert-reco-static">
+                  <mat-icon class="alert-reco-static-icon"
+                    >{{ getAlertRecommendationIcon(alert) }}</mat-icon
+                  >
+                  <span>{{ getAlertRecommendationText(alert) }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button class="alert-action" (click)="toggleAlert(alert.id)">
+          {{ expandedAlertId === alert.id ? 'Masquer' : 'Voir les détails' }}
+        </button>
+      </div>
+    </section>
+
+    <section class="section hourly-section scroll-target" id="hourly-section">
+      <div class="section-header">
+        <h2>Informations générales</h2>
+      </div>
+      <div class="hourly-grid">
+        <div *ngFor="let item of hourly" class="hourly-card">
+          <div class="hour">{{ item.time }}</div>
+          <div class="hour-icon">{{ item.icon }}</div>
+          <div class="hour-temp">{{ item.temp }}</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section extra-grid" id="details-meteo">
+      <div class="extra-card">
+        <div class="section-header">
+          <h2>Comparaison régionale</h2>
+          <span>Votre région vs. moyenne nationale</span>
+        </div>
+        <div class="region-comparison compact-blocks">
+          <div class="comp-block" *ngIf="hasTempComparison">
+            <div class="comp-title">
+              <mat-icon class="comp-icon">device_thermostat</mat-icon> Température moyenne
+            </div>
+            <div class="comp-region">
+              <div class="comp-region-main">
+                <span class="comp-region-value">{{ safeRegionalTemp }}</span>
+                <span class="comp-unit">°C</span>
+              </div>
+              <div class="comp-nat">France : {{ safeNationalTemp }} °C</div>
+            </div>
+            <div class="comp-ecart">
+              <mat-icon
+                *ngIf="safeRegionalTemp < safeNationalTemp"
+                color="accent"
+                class="comp-arrow"
+                >arrow_downward</mat-icon
+              >
+              <mat-icon *ngIf="safeRegionalTemp > safeNationalTemp" color="warn" class="comp-arrow"
+                >arrow_upward</mat-icon
+              >
+              <mat-icon
+                *ngIf="safeRegionalTemp === safeNationalTemp"
+                color="primary"
+                class="comp-arrow"
+                >drag_handle</mat-icon
+              >
+              <span
+                class="comp-ecart-text"
+                [ngClass]="{
+                'comp-below': safeRegionalTemp < safeNationalTemp,
+                'comp-above': safeRegionalTemp > safeNationalTemp,
+                'comp-equal': safeRegionalTemp === safeNationalTemp
+              }"
+              >
+                <ng-container *ngIf="safeRegionalTemp < safeNationalTemp"
+                  >{{ safeRegionalTemp - safeNationalTemp }} °C sous la moyenne
+                  nationale</ng-container
+                >
+                <ng-container *ngIf="safeRegionalTemp > safeNationalTemp"
+                  >+{{ safeRegionalTemp - safeNationalTemp }} °C au-dessus de la moyenne
+                  nationale</ng-container
+                >
+                <ng-container *ngIf="safeRegionalTemp === safeNationalTemp"
+                  >Dans la moyenne nationale</ng-container
+                >
+              </span>
+            </div>
+          </div>
+          <div class="phenom-block">
+            <div class="phenom-title">
+              <mat-icon class="phenom-icon">{{ phenomTitleIcon }}</mat-icon> Fait marquant du mois
+            </div>
+            <div
+              class="phenom-value"
+              [ngClass]="{'phenom-canicule': phenomType === 'canicule', 'phenom-gel': phenomType === 'gel'}"
+            >
+              {{ phenomSummaryText }}
+            </div>
+            <div class="phenom-tendance" *ngIf="hasPhenomComparison">
+              <mat-icon *ngIf="safePhenomValue > safePhenomNat" color="warn" class="phenom-arrow"
+                >trending_up</mat-icon
+              >
+              <mat-icon *ngIf="safePhenomValue < safePhenomNat" color="accent" class="phenom-arrow"
+                >trending_down</mat-icon
+              >
+              <mat-icon
+                *ngIf="safePhenomValue === safePhenomNat"
+                color="primary"
+                class="phenom-arrow"
+                >drag_handle</mat-icon
+              >
+              <span
+                class="phenom-tendance-text"
+                [ngClass]="{
+                'phenom-above': safePhenomValue > safePhenomNat,
+                'phenom-below': safePhenomValue < safePhenomNat,
+                'phenom-equal': safePhenomValue === safePhenomNat
+              }"
+              >
+                {{ phenomComparisonText }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="extra-card">
+        <div
+          class="section-header"
+          style="display: flex; flex-direction: column; align-items: flex-start; gap: 0.2em"
+        >
+          <div class="sun-date-block">
+            <span class="sun-date-label">
+              <mat-icon
+                style="font-size: 1.1em; vertical-align: middle; color: var(--app-accent, #3b82f6)"
+                >schedule</mat-icon
+              >
+              <span class="sun-date-text">
+                <span class="sun-date-prefix">Réf. mensuelle :</span>
+                <span class="sun-date-value">{{ formattedSunDate }}</span>
+              </span>
+              <span class="sun-hour-text">
+                <span class="sun-hour-prefix">Heure actuelle :</span>
+                <span class="sun-hour-value">{{ formattedSunTime }}</span>
+              </span>
+            </span>
+          </div>
+          <h2 style="margin: 0">Soleil</h2>
+        </div>
+        <div class="solar-arc-block">
+          <svg viewBox="0 0 220 100" class="solar-arc-svg">
+            <defs>
+              <linearGradient id="sunArcGradientDark" x1="0" y1="1" x2="1" y2="0">
+                <stop offset="0%" stop-color="#ff9800" />
+                <stop offset="50%" stop-color="#d32f2f" />
+                <stop offset="100%" stop-color="#6a1b9a" />
+              </linearGradient>
+            </defs>
+            <!-- Arc coloré principal -->
+            <path
+              [attr.d]="solarArc.arcBefore + ' ' + solarArc.arcAfter"
+              stroke="url(#sunArcGradientDark)"
+              stroke-width="7"
+              fill="none"
+            />
+            <!-- Points lever/coucher -->
+            <circle cx="20" cy="90" r="8" fill="#fff" stroke="#bdbdbd" stroke-width="2" />
+            <circle cx="200" cy="90" r="8" fill="#fff" stroke="#bdbdbd" stroke-width="2" />
+            <!-- Soleil actuel -->
+            <g>
+              <circle
+                [attr.cx]="solarArc.cx"
+                [attr.cy]="solarArc.cy"
+                r="13"
+                fill="#fff"
+                stroke="#ff9800"
+                stroke-width="3"
+              />
+              <text
+                [attr.x]="solarArc.cx"
+                [attr.y]="solarArc.cy + 5"
+                text-anchor="middle"
+                font-size="16"
+                font-weight="bold"
+                fill="#ff9800"
+              >
+                ☀️
+              </text>
+            </g>
+          </svg>
+          <div class="solar-arc-duration">{{ sunTimes.daylight }}</div>
+          <div class="solar-arc-labels">
+            <div class="solar-arc-label solar-arc-label-left">
+              <span class="solar-arc-time-row">
+                <span class="solar-arc-time">{{ formattedSunriseMain }}</span>
+                <span class="solar-arc-period">{{ formattedSunriseSuffix }}</span>
+              </span>
+              <span class="solar-arc-desc">Lever</span>
+            </div>
+            <div class="solar-arc-label solar-arc-label-right">
+              <span class="solar-arc-time-row">
+                <span class="solar-arc-time">{{ formattedSunsetMain }}</span>
+                <span class="solar-arc-period">{{ formattedSunsetSuffix }}</span>
+              </span>
+              <span class="solar-arc-desc">Coucher</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="extra-card">
+        <div class="section-header">
+          <h2>Régions proches</h2>
+          <span>Comparatif</span>
+        </div>
+        <div class="city-list">
+          <div class="city-row compact-city-row" *ngFor="let city of nearbyCities">
+            <div class="city-name city-name--nearby">{{ city.name }}</div>
+            <div class="city-nearby-meta">
+              <div class="city-nearby-main-row">
+                <span class="city-extra-info city-extra-info--nearby" *ngIf="city.climateLabel"
+                  >{{ city.climateLabel }}</span
+                >
+                <span class="city-temp-main-value city-temp-main-value--nearby"
+                  >{{ city.temp }}</span
+                >
+                <span class="city-icon city-icon--nearby">{{ city.icon }}</span>
+              </div>
+              <div class="city-nearby-range-row">
+                <span class="city-temp-max city-temp-max--nearby">
+                  <mat-icon class="city-temp-arrow city-temp-arrow--max">arrow_upward</mat-icon>{{
+                  city.tempMax }}
+                </span>
+                <span class="city-temp-min">
+                  <mat-icon class="city-temp-arrow city-temp-arrow--min">arrow_downward</mat-icon>{{
+                  city.tempMin }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- partie prévision à 7 jours bloc 5-->
+
+    <section class="section forecast-section">
+      <!-- Tableau résumé météo et records -->
+      <section class="section summary-section">
+        <div class="section-header">
+          <h2>Détails</h2>
+        </div>
+        <div class="summary-blocks-row">
+          <!-- Case 1 Bloc 1 : Indicateurs principaux -->
+          <div class="summary-block" style="flex: 1">
+            <div class="summary-title">Informations sur les températures</div>
+            <div class="summary-table summary-table--3">
+              <div class="summary-row summary-header">
+                <div>Indicateur</div>
+                <div>12 derniers mois</div>
+                <div class="summary-header-stack"><span>Historique</span><span>complet</span></div>
+              </div>
+              <div *ngFor="let indicator of tempIndicators" class="summary-row">
+                <div>
+                  <mat-icon style="vertical-align: middle" [style.color]="indicator.color"
+                    >{{ indicator.icon }}</mat-icon
+                  >
+                  {{ indicator.label }}
+                </div>
+                <div>{{ indicator.last12 }}</div>
+                <div>{{ indicator.allYears }}</div>
+              </div>
+            </div>
+          </div>
+          <!-- Case 2 Bloc 1 : Records extrêmes -->
+          <div class="summary-block" style="flex: 1">
+            <div class="summary-title">
+              Records extrêmes <span class="summary-title__meta">(12 derniers mois)</span>
+            </div>
+            <div class="summary-table summary-table--2">
+              <div class="summary-row summary-header">
+                <div>Indicateur</div>
+                <div>Valeur</div>
+              </div>
+              <div class="summary-row">
+                <div>Température max</div>
+                <div>{{ summary.maxTemp }}</div>
+              </div>
+              <div class="summary-row">
+                <div>Température min</div>
+                <div>{{ summary.minTemp }}</div>
+              </div>
+              <div class="summary-row">
+                <div>Précipitations</div>
+                <div>{{ summary.maxPrecip }}</div>
+              </div>
+              <div class="summary-row">
+                <div>Vent</div>
+                <div>{{ summary.maxWind }}</div>
+              </div>
+            </div>
+          </div>
+          <!-- Case 3 Bloc 1 : Résumé quotidien -->
+          <div class="summary-block" style="flex: 1; min-width: 220px">
+            <div class="summary-title summary-title--compact">
+              Résumé quotidien <span class="summary-title__meta">(12 derniers mois)</span>
+            </div>
+            <div class="summary-table summary-table--4" style="font-size: 0.92em">
+              <div class="summary-row summary-header" style="font-size: 0.95em; font-weight: 600">
+                <div></div>
+                <div>Max</div>
+                <div class="summary-header-nowrap">Moyenne</div>
+                <div>Min</div>
+              </div>
+              <div class="summary-row">
+                <div style="font-size: 0.93em; color: #d32f2f">Haute température (°C)</div>
+                <div style="font-weight: 600">{{ summary.maxTemp }}</div>
+                <div>{{ summary.avgTemp }}</div>
+                <div style="color: #2196f3">{{ summary.minTemp }}</div>
+              </div>
+              <div class="summary-row">
+                <div style="font-size: 0.93em; color: #2196f3">Basse température (°C)</div>
+                <div style="font-weight: 600">{{ summary.maxLowTemp }}</div>
+                <div>{{ summary.avgLowTemp }}</div>
+                <div style="color: #d32f2f">{{ summary.minLowTemp }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bloc 2 : Résumé quotidien (12 derniers mois) -->
+        <div class="summary-blocks-row summary-blocks-row--spaced">
+          <!-- Bloc précipitations et vent compact -->
+          <div class="summary-block" style="flex: 1; min-width: 220px">
+            <div class="summary-title summary-title--compact">
+              Précipitations & Vent <span class="summary-title__meta">(12 derniers mois)</span>
+            </div>
+            <div class="summary-table summary-table--4" style="font-size: 0.92em">
+              <div class="summary-row summary-header" style="font-size: 0.95em; font-weight: 600">
+                <div></div>
+                <div>Max</div>
+                <div class="summary-header-nowrap">Moyenne</div>
+                <div>Min</div>
+              </div>
+              <div class="summary-row">
+                <div style="font-size: 0.93em; color: #2196f3">Précipitations (mm)</div>
+                <div style="font-weight: 600">{{ summary.maxPrecip }}</div>
+                <div>{{ summary.avgPrecip }}</div>
+                <div style="color: #888">{{ summary.minPrecip }}</div>
+              </div>
+              <div class="summary-row">
+                <div style="font-size: 0.93em; color: #d32f2f">Vent (km/h)</div>
+                <div style="font-weight: 600">{{ summary.maxWind }}</div>
+                <div>{{ summary.avgWind }}</div>
+                <div style="color: #888">{{ summary.minWind }}</div>
+              </div>
+            </div>
+          </div>
+          <!-- Bloc météo fusionné : aperçu + détail -->
+          <div class="summary-block weather-merged-card" style="flex: 2; min-width: 460px">
+            <div class="weather-merged-grid">
+              <div class="weather-merged-panel weather-merged-panel--overview">
+                <div class="weather-merged-title">Aperçu météo</div>
+                <svg
+                  class="weather-donut"
+                  viewBox="-22 -22 134 134"
+                  width="224"
+                  height="224"
+                  overflow="visible"
+                  (click)="setActiveDonutSegment(null)"
+                >
+                  <path
+                    *ngFor="let segment of donutSegments"
+                    class="weather-donut-segment"
+                    [class.weather-donut-segment--active]="activeDonutSegmentKey === segment.key"
+                    [attr.d]="segment.path"
+                    [attr.stroke]="segment.fill"
+                    stroke-width="14"
+                    stroke-linecap="round"
+                    fill="none"
+                    tabindex="0"
+                    role="button"
+                    [attr.aria-label]="segment.label + ' : ' + segment.pctLabel"
+                    (mouseenter)="setActiveDonutSegment(segment.key)"
+                    (mouseleave)="setActiveDonutSegment(null)"
+                    (focus)="setActiveDonutSegment(segment.key)"
+                    (blur)="setActiveDonutSegment(null)"
+                    (click)="$event.stopPropagation(); toggleDonutSegment(segment.key)"
+                  />
+                  <g>
+                    <text
+                      x="45"
+                      y="38"
+                      text-anchor="middle"
+                      font-size="9"
+                      font-weight="400"
+                      class="weather-donut-center-year"
+                      dominant-baseline="middle"
+                    >
+                      {{ camembertYear }}
+                    </text>
+                    <text
+                      x="45"
+                      y="52"
+                      text-anchor="middle"
+                      font-size="14"
+                      font-weight="bold"
+                      class="weather-donut-center-month"
+                      dominant-baseline="middle"
+                    >
+                      {{ camembertMonth }}
+                    </text>
+                  </g>
+                  <g *ngFor="let segment of donutSegments">
+                    <g
+                      *ngIf="activeDonutSegmentKey === segment.key"
+                      class="weather-donut-tooltip"
+                      pointer-events="none"
+                    >
+                      <rect
+                        [attr.x]="segment.tooltipX - 15"
+                        [attr.y]="segment.tooltipY - 10"
+                        width="30"
+                        height="16"
+                        rx="8"
+                        fill="#1f2a44"
+                        opacity="0.94"
+                      />
+                      <text
+                        [attr.x]="segment.tooltipX"
+                        [attr.y]="segment.tooltipY - 2"
+                        text-anchor="middle"
+                        font-size="8"
+                        font-weight="700"
+                        fill="#ffffff"
+                        dominant-baseline="middle"
+                      >
+                        {{ segment.pctLabel }}
+                      </text>
+                    </g>
+                  </g>
+                </svg>
+              </div>
+              <div class="weather-merged-panel weather-merged-panel--detail">
+                <div class="weather-presentation-stats weather-presentation-stats--panel">
+                  <div
+                    style="
+                      display: flex;
+                      justify-content: space-between;
+                      gap: 14px;
+                      margin-bottom: 12px;
+                    "
+                  >
+                    <div style="flex: 1; text-align: center">
+                      <span class="weather-dot sunny" style="vertical-align: middle"></span>
+                      <div style="font-weight: 600; font-size: 1.08em; margin-bottom: 2px">
+                        Jours<br />ensoleillés
+                      </div>
+                      <div
+                        style="
+                          font-size: 1.15em;
+                          font-weight: 500;
+                          color: #232e52;
+                          margin-bottom: 2px;
+                        "
+                      >
+                        {{ weatherPresentation.sunnyDays }} jours
+                      </div>
+                      <div style="font-size: 0.95em; color: #ff9800">
+                        {{ (weatherPresentation.sunnyDays / selectedMonthDays * 100) |
+                        number:'1.0-0' }}%
+                      </div>
+                    </div>
+                    <div style="flex: 1; text-align: center">
+                      <span class="weather-dot rainy" style="vertical-align: middle"></span>
+                      <div style="font-weight: 600; font-size: 1.08em; margin-bottom: 2px">
+                        Jours<br />de pluie
+                      </div>
+                      <div
+                        style="
+                          font-size: 1.15em;
+                          font-weight: 500;
+                          color: #232e52;
+                          margin-bottom: 2px;
+                        "
+                      >
+                        {{ weatherPresentation.rainyDays }} jours
+                      </div>
+                      <div style="font-size: 0.95em; color: #2196f3">
+                        {{ (weatherPresentation.rainyDays / selectedMonthDays * 100) |
+                        number:'1.0-0' }}%
+                      </div>
+                    </div>
+                    <div style="flex: 1; text-align: center">
+                      <span
+                        class="weather-dot"
+                        style="background: #d32f2f; vertical-align: middle"
+                      ></span>
+                      <div style="font-weight: 600; font-size: 1.08em; margin-bottom: 2px">
+                        Jours<br />{{ weatherVariableDaysQualifier }}
+                      </div>
+                      <div
+                        style="
+                          font-size: 1.15em;
+                          font-weight: 500;
+                          color: #232e52;
+                          margin-bottom: 2px;
+                        "
+                      >
+                        {{ weatherPresentation.variableDays }} jours
+                      </div>
+                      <div style="font-size: 0.95em; color: #d32f2f">
+                        {{ (weatherPresentation.variableDays / selectedMonthDays * 100) |
+                        number:'1.0-0' }}%
+                      </div>
+                    </div>
+                  </div>
+                  <div class="weather-daily-breakdown" *ngIf="weatherDailyBreakdown.length">
+                    <div class="weather-daily-breakdown-caption">
+                      Détail des {{ weatherPresentation.variableDays }} jours restants
+                    </div>
+                    <div
+                      class="weather-daily-breakdown-item"
+                      *ngFor="let item of weatherDailyBreakdown"
+                    >
+                      <span
+                        class="weather-daily-breakdown-dot"
+                        [style.background]="item.color"
+                      ></span>
+                      <span class="weather-daily-breakdown-text"
+                        >{{ item.count }} jour<span *ngIf="item.count > 1">s</span> {{ item.label
+                        }}</span
+                      >
+                    </div>
+                  </div>
+                  <div class="weather-merged-footnote">
+                    Calculé sur {{ weatherPresentation.totalDays }} jours observés en base
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- monthly -->
+      <div class="region-switch-block">
+        <div class="section-header">
+          <h2>Historique météo à cette date depuis 1875</h2>
+        </div>
+        <app-historical-summary
+          [data]="historicalSummaryData"
+          [loading]="historicalSummaryLoading"
+        ></app-historical-summary>
+      </div>
+      <div
+        class="region-switch-block region-switch-block--overlayable region-switch-block--monthly scroll-target"
+        id="monthly-trends-section"
+      >
+        <div class="section-header section-header--tight">
+          <h2>Tendances mensuelles</h2>
+        </div>
+        <app-monthly-trends [regionName]="selectedRegionName"></app-monthly-trends>
+        <div *ngIf="isRegionSwitching" class="region-switch-overlay" aria-live="polite">
+          <div class="region-switch-skeleton" aria-hidden="true">
+            <span class="region-switch-skeleton__line region-switch-skeleton__line--title"></span>
+            <div class="region-switch-skeleton__chart region-switch-skeleton__chart--bars">
+              <span *ngFor="let _ of [1,2,3,4,5,6,7,8]"></span>
+            </div>
+          </div>
+          <span class="region-switch-overlay__label">Actualisation de Tendances mensuelles...</span>
+        </div>
+      </div>
+      <div
+        class="region-switch-block region-switch-block--overlayable region-switch-block--daily scroll-target"
+        id="daily-trends-section"
+      >
+        <div class="section-header section-header--tight">
+          <h2>Évolution journalière</h2>
+        </div>
+        <app-daily-trends [regionName]="selectedRegionName"></app-daily-trends>
+        <div *ngIf="isRegionSwitching" class="region-switch-overlay" aria-live="polite">
+          <div class="region-switch-skeleton" aria-hidden="true">
+            <span class="region-switch-skeleton__line region-switch-skeleton__line--title"></span>
+            <div class="region-switch-skeleton__chart region-switch-skeleton__chart--line">
+              <span class="region-switch-skeleton__wave"></span>
+            </div>
+          </div>
+          <span class="region-switch-overlay__label"
+            >Actualisation de Évolution journalière...</span
+          >
+        </div>
+      </div>
+      <div class="region-switch-block region-switch-block--overlayable region-switch-block--yearly">
+        <div class="section-header section-header--tight">
+          <h2>Évolution annuelle</h2>
+        </div>
+        <app-historical-chart [regionName]="selectedRegionName"></app-historical-chart>
+        <div *ngIf="isRegionSwitching" class="region-switch-overlay" aria-live="polite">
+          <div class="region-switch-skeleton" aria-hidden="true">
+            <span class="region-switch-skeleton__line region-switch-skeleton__line--title"></span>
+            <div class="region-switch-skeleton__chart region-switch-skeleton__chart--area">
+              <span class="region-switch-skeleton__wave region-switch-skeleton__wave--wide"></span>
+            </div>
+          </div>
+          <span class="region-switch-overlay__label">Actualisation de Évolution annuelle...</span>
+        </div>
+      </div>
+
+      <!-- Bloc 4 : Actualités météo -->
+
+      <!-- <section class="section weather-news-wrap">
+      <app-weather-news> </app-weather-news>
+    </section> -->
+
+      <!--<app-pluvio> </app-pluvio>-->
+      <!-- Bloc 3 : Prévision à 7 jours -->
+      <!--
+        <div class="forecast-header">
+          <span class="forecast-title">Tendances à 7 jours  </span>
+          <span class="forecast-subtitle">Prévisions</span>
+        </div>
+        <div class="forecast-scroll">
+          <div class="forecast-row">
+            <div *ngFor="let forecast of forecasts" class="forecast-card">
+              <div class="forecast-day">{{ forecast.day }}</div>
+              <div class="forecast-icon">{{ forecast.icon }}</div>
+              <div class="forecast-cond">{{ forecast.condition }}</div>
+              <div class="forecast-temps">
+                <span class="forecast-temp">{{ forecast.temp }}</span>
+                <span class="forecast-min">{{ forecast.min }}</span>
+              </div>
+            </div>
+          </div>
+        </div> -->
+    </section>
+  </div>
+</div>

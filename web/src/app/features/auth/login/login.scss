@@ -1,0 +1,232 @@
+// ─── Page — centrage unique colonne ──────────────────────────────────────────
+.login-page {
+  min-height: calc(100vh - 45px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  background: var(--app-bg);
+}
+
+// ─── Carte ────────────────────────────────────────────────────────────────────
+.login-card {
+  background: var(--app-card-bg);
+  border-radius: 20px;
+  padding: 36px 32px;
+  width: 100%;
+  max-width: 420px;
+  border: 1px solid var(--app-card-border);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+}
+
+// ─── En-tête ──────────────────────────────────────────────────────────────────
+.login-header {
+  text-align: left;
+  margin-bottom: 28px;
+
+  h1 {
+    margin: 14px 0 6px;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--app-text);
+  }
+
+  p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--app-muted);
+  }
+}
+
+// ─── Logo pill ────────────────────────────────────────────────────────────────
+.login-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: color-mix(in srgb, var(--app-primary) 12%, transparent);
+  color: var(--app-primary);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.login-logo-icon {
+  font-size: 16px;
+}
+
+// ─── Formulaire ───────────────────────────────────────────────────────────────
+.login-form {
+  display: grid;
+  gap: 16px;
+}
+
+// ─── Champs ───────────────────────────────────────────────────────────────────
+.field {
+  display: grid;
+  gap: 6px;
+
+  span {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--app-muted);
+  }
+
+  input {
+    width: 100%;
+    margin: 0; 
+    box-sizing: border-box;
+    border: 1px solid var(--app-input-border);
+    background: var(--app-input-bg);
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--app-text);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+
+    &::placeholder {
+      color: var(--app-muted);
+      opacity: 0.6;
+    }
+
+    &:focus {
+      border-color: var(--app-primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-primary) 18%, transparent);
+      background: var(--app-card-bg);
+    }
+  }
+}
+
+// ─── Ligne remember / mot de passe oublié ────────────────────────────────────
+.login-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap; 
+  gap: 12px;
+  font-size: 13px;
+  color: var(--app-muted);
+}
+
+.remember {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  white-space: nowrap; 
+
+  
+  input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--app-primary);
+    cursor: pointer;
+  }
+}
+
+// ─── Bouton principal ─────────────────────────────────────────────────────────
+.btn-primary {
+  width: 100%;
+  background: var(--app-primary);
+  color: #fff;
+  border: none;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  box-sizing: border-box; 
+  transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+
+  &:hover:not(:disabled) {
+    background: var(--app-primary-strong, color-mix(in srgb, var(--app-primary) 80%, #000));
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--app-primary) 28%, transparent);
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+// ─── Lien texte ───────────────────────────────────────────────────────────────
+.link {
+  background: transparent;
+  border: none;
+  color: var(--app-primary);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 0;
+  white-space: nowrap; 
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// ─── Erreur ───────────────────────────────────────────────────────────────────
+.error-msg {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fcebeb;
+  border: 1px solid #f09595;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #a32d2d;
+
+  .error-icon {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #a32d2d;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+}
+
+// ─── Pied de carte ────────────────────────────────────────────────────────────
+.login-footer {
+  margin-top: 24px; 
+  padding-top: 20px; 
+  border-top: 1px solid var(--app-card-border); 
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--app-muted);
+}
+
+// ─── Responsive ───────────────────────────────────────────────────────────────
+@media (max-width: 480px) {
+  .login-card {
+    padding: 28px 20px;
+  }
+
+  .login-actions {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}

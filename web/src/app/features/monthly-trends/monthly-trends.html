@@ -1,0 +1,148 @@
+<div class="monthly-title-row">
+	<!--<div class="monthly-title">
+		<span>Tendances mensuelles</span> 
+		<<div class="monthly-underline"></div>
+	</div>-->
+	<div class="year-select">
+		<select [(ngModel)]="selectedYear" (change)="onYearChange(getYearFromEvent($event))">
+			<option *ngFor="let year of years" [value]="year">{{ year }}</option>
+		</select>
+	</div>
+</div>
+<div *ngIf="error" class="error-message">
+	{{ error }}
+</div>
+<div class="monthly-trends-container">
+	<div class="months-selector">
+		<button *ngFor="let month of months; let i = index"
+						[class.selected]="selectedMonthIndex === i"
+						(click)="selectMonth(i)">
+			{{ month }}
+		</button>
+	</div>
+	<div class="monthly-insights" *ngIf="currentMonthInsights.length">
+		<div class="monthly-insight" *ngFor="let insight of currentMonthInsights" [ngClass]="insight.toneClass">
+			<span class="monthly-insight__label">{{ insight.label }}</span>
+			<strong class="monthly-insight__value">{{ insight.value }}</strong>
+		</div>
+	</div>
+	<div class="month-data">
+		<table>
+			<thead>
+				<tr>
+					<th *ngFor="let day of days">{{ day }}</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr *ngFor="let week of calendarGrid; let weekIdx = index">
+					<td *ngFor="let cell of week; let dayIdx = index">
+						<ng-container *ngIf="cell; else emptyCell">
+							<div class="cell-content" [ngClass]="[
+								cell.isNextMonth ? 'next-month-cell' : '',
+								cell.isPrevMonth ? 'prev-month-cell' : '',
+								cell.trend ? 'cell-content--with-trend' : '',
+								cell.trend ? getWeatherToneClass(cell.trend) : ''
+							]">
+								<!-- Température moyenne en haut à gauche -->
+								<div class="corner-temp" *ngIf="cell.trend && cell.trend.avgTemp !== undefined">
+									{{ cell.trend?.avgTemp | number:'1.0-0' }}°
+								</div>
+
+								<!-- Icône météo : neige = icône seule, très grande et centrée, sinon comportement normal -->
+								<div class="weather-icon">
+									<ng-container *ngIf="cell.trend">
+										<button *ngIf="cell.trend && cell.trend.maxTemp !== undefined"
+													type="button"
+													class="weather-icon-badge"
+													[ngClass]="['weather-icon-badge--' + cell.trend.state.key]"
+													(click)="showPopup(cell.day-1)">
+													<span class="weather-scene" [ngSwitch]="cell.trend.state.key" aria-hidden="true">
+														<span *ngSwitchCase="'sun'" class="scene-sun"></span>
+														<span *ngSwitchCase="'mixed'" class="scene-partly-cloudy">
+															<span class="scene-sun"></span>
+															<span class="scene-cloud scene-cloud--front"></span>
+														</span>
+														<span *ngSwitchCase="'cloud'" class="scene-cloudy">
+															<span class="scene-cloud scene-cloud--front"></span>
+														</span>
+														<span *ngSwitchCase="'rain'" class="scene-rainy">
+															<span class="scene-sun"></span>
+															<span class="scene-cloud scene-cloud--back"></span>
+															<span class="scene-cloud scene-cloud--front"></span>
+															<span class="scene-rain-drop scene-rain-drop--left"></span>
+															<span class="scene-rain-drop scene-rain-drop--right"></span>
+														</span>
+														<span *ngSwitchCase="'storm'" class="scene-rainy scene-stormy">
+															<span class="scene-sun"></span>
+															<span class="scene-cloud scene-cloud--back"></span>
+															<span class="scene-cloud scene-cloud--front"></span>
+															<span class="scene-rain-drop scene-rain-drop--left"></span>
+															<span class="scene-rain-drop scene-rain-drop--right"></span>
+															<span class="scene-lightning"></span>
+														</span>
+														<span *ngSwitchCase="'snow'" class="scene-snowy">
+															<span class="scene-cloud scene-cloud--back"></span>
+															<span class="scene-cloud scene-cloud--front"></span>
+															<span class="scene-snow-flake scene-snow-flake--left"></span>
+															<span class="scene-snow-flake scene-snow-flake--right"></span>
+														</span>
+														<span *ngSwitchCase="'fog'" class="scene-foggy">
+															<span class="scene-cloud scene-cloud--front"></span>
+															<span class="scene-fog-line scene-fog-line--top"></span>
+															<span class="scene-fog-line scene-fog-line--bottom"></span>
+														</span>
+														<span *ngSwitchCase="'wind'" class="scene-windy">
+															<span class="scene-cloud scene-cloud--front"></span>
+															<span class="scene-wind-line scene-wind-line--top"></span>
+															<span class="scene-wind-line scene-wind-line--bottom"></span>
+														</span>
+														<span *ngSwitchDefault class="scene-cloudy">
+															<span class="scene-cloud scene-cloud--back"></span>
+															<span class="scene-cloud scene-cloud--front"></span>
+														</span>
+													</span>
+										</button>
+										<div *ngIf="popupVisible && popupDayIdx === (cell.day-1)" class="weather-popup">
+											<button class="popup-close" (click)="$event.stopPropagation(); closePopup()">&times;</button>
+											<div class="weather-popup__headline">{{ getWeatherLabel(cell.trend) }}</div>
+											<div *ngIf="cell.trend?.precipTotal !== null && cell.trend?.precipTotal !== undefined">🌧️ {{ cell.trend?.precipTotal | number:'1.0-1' }} mm</div>
+											<div>💧 {{ cell.trend?.humidity | number:'1.0-0' }}%</div>
+											<div>
+												<span class="temp-arrow-up">&#8593;</span>
+												{{ cell.trend?.maxTemp | number:'1.0-0' }}°
+												|
+												<span class="temp-arrow-down">&#8595;</span>
+												{{ cell.trend?.minTemp | number:'1.0-0' }}°
+											</div>
+											<div>💨 {{ cell.trend?.wind | number:'1.0-0' }} km/h</div>
+											<div *ngIf="cell.trend?.hasFog">🌫️ Brume signalée</div>
+											<div *ngIf="cell.trend?.hasThunderstorm">⛈️ Risque orageux</div>
+										</div>
+									</ng-container>
+								</div>
+
+								<!-- Températures max et min en bas : masquées si neige -->
+								<div class="temps-bottom-row-centered">
+									<span *ngIf="cell.trend && cell.trend.maxTemp !== undefined" class="temp-max-arrow">
+										<span class="temp-arrow-up">&#8593;</span>
+										{{ cell.trend?.maxTemp | number:'1.0-0' }}°
+									</span>
+									<span *ngIf="cell.trend && cell.trend.minTemp !== undefined" class="temp-min-arrow">
+										<span class="temp-arrow-down">&#8595;</span>
+										{{ cell.trend?.minTemp | number:'1.0-0' }}°
+									</span>
+								</div>
+
+								<div class="calendar-day-label">{{ cell.day }}</div>
+							</div>
+						</ng-container>
+						<ng-template #emptyCell>
+							<div class="cell-content"></div>
+						</ng-template>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+
+</div>

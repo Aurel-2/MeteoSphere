@@ -1,0 +1,87 @@
+stages:
+  - build
+  - test
+  - lint
+  - deploy
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
+
+# API
+api-build:
+  stage: build
+  image: maven:3.9-eclipse-temurin-21
+  cache:
+    paths:
+      - api/.m2/repository
+  script:
+    - cd api
+    - chmod +x mvnw
+    - ./mvnw clean package -DskipTests
+  artifacts:
+    paths:
+      - api/target/*.jar
+    expire_in: 3 week
+
+api-test:
+  stage: test
+  image: maven:3.9-eclipse-temurin-21
+  cache:
+    paths:
+      - api/.m2/repository
+  script:
+    - cd api
+    - chmod +x mvnw
+    - ./mvnw test
+  artifacts:
+    when: always
+    reports:
+      junit:
+        - api/target/surefire-reports/TEST-*.xml
+        - api/target/failsafe-reports/TEST-*.xml
+
+# WEB
+web-build:
+  stage: build
+  image: node:22
+  cache:
+    paths:
+      - web/node_modules/
+  script:
+    - cd web
+    - npm install
+    - npm run build
+  artifacts:
+    paths:
+      - web/dist/
+    expire_in: 1 week
+
+# LINT DOCKERFILES
+dockerfile-lint:
+  stage: lint
+  image: hadolint/hadolint:latest-debian
+  script:
+    - hadolint api/Dockerfile
+    - hadolint web/Dockerfile
+    - hadolint etl/Dockerfile
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev"
+      changes:
+        - api/Dockerfile
+        - web/Dockerfile
+        - etl/Dockerfile
+
+# DEPLOY (PROD)
+deploy-prod:
+  stage: deploy
+  image: alpine:latest
+  only:
+    - main
+  before_script:
+    - apk add --no-cache openssh-client
+    - mkdir -p ~/.ssh
+    - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+    - chmod 600 ~/.ssh/id_ed25519
+    - ssh-keyscan -p 9122 127.0.0.1 >> ~/.ssh/known_hosts
+  script:
+    - ssh -p 9122 deploy@127.0.0.1 "bash /opt/meteosphere/deploy.sh"

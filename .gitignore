@@ -1,0 +1,41 @@
+# === Python ===
+__pycache__/
+*.py[cod]
+*$py.class
+
+# === Environnements virtuels ===
+.venv/
+venv/
+env/
+
+
+# Cache Poetry
+.poetry/
+
+# === Build / distribution ===
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# === Tests / couverture ===
+.pytest_cache/
+.coverage
+htmlcov/
+
+
+.idea/
+*.iml
+.ideaS
+
+.DS_Store
+Thumbs.db
+
+*.log
+
+.env
+
+node_modules
+
+.vscode/
+.m2/

@@ -1,0 +1,80 @@
+<section class="geo-heatmaps-section">
+  <div class="geo-heatmaps-header">
+    <div class="geo-heatmaps-header__bar">
+      <h2>Cartes thermiques géographiques</h2>
+      <span class="geo-heatmaps-header__label">Lecture spatiale</span>
+    </div>
+
+    <div class="geo-heatmaps-header__top">
+      <div class="geo-heatmaps-search">
+        <div class="geo-heatmaps-search__row">
+          <input
+            id="geo-heatmaps-station-search"
+            type="search"
+            [(ngModel)]="searchQuery"
+            (keydown.enter)="submitStationSearch()"
+            list="geo-heatmaps-station-options"
+            placeholder="Nom ou code station">
+          <button type="button" class="geo-heatmaps-search__action" (click)="submitStationSearch()">Cibler</button>
+          <button
+            *ngIf="searchQuery || stationSearchMessage"
+            type="button"
+            class="geo-heatmaps-search__action geo-heatmaps-search__action--ghost"
+            (click)="clearStationSearch()">
+            Effacer
+          </button>
+        </div>
+        <datalist id="geo-heatmaps-station-options">
+          <option *ngFor="let option of stationOptions" [value]="option"></option>
+        </datalist>
+        <p class="geo-heatmaps-search__hint">La station est ciblée sur toutes les cartes si elle est ouverte.</p>
+        <div
+          *ngIf="stationSearchMessage"
+          class="geo-heatmaps-search__status"
+          [attr.data-state]="stationSearchState">
+          {{ stationSearchMessage }}
+        </div>
+      </div>
+
+      <div class="geo-heatmaps-overview-wrap">
+        <div class="geo-heatmaps-panel-title">Vue d'ensemble</div>
+        <div class="geo-heatmaps-overview">
+          <div class="overview-pill">
+            <strong>{{ stationCount }}</strong>
+            <span>stations affichées</span>
+          </div>
+          <div class="overview-pill overview-pill--open">
+            <strong>{{ openStationCount }}</strong>
+            <span>
+              <mat-icon aria-hidden="true">check_circle</mat-icon>
+              stations ouvertes
+            </span>
+          </div>
+          <div class="overview-pill overview-pill--closed" *ngIf="closedStationCount">
+            <strong>{{ closedStationCount }}</strong>
+            <span>
+              <mat-icon aria-hidden="true">cancel</mat-icon>
+              stations fermées
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="geo-heatmaps-grid">
+    <app-geo-heatmap-card
+      *ngFor="let map of maps"
+      [title]="map.title"
+      [metric]="map.metric"
+      [legendLabel]="map.legendLabel"
+      [regionName]="regionName"
+      [regionAverages]="regionAverages"
+      [allRegions]="allRegions"
+      [allRegionAverages]="allRegionAverages"
+      [focusedStationCode]="focusedStationCode"
+      [stations]="stations"
+      [stops]="map.stops">
+    </app-geo-heatmap-card>
+  </div>
+</section>

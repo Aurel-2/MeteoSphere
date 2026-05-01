@@ -1,0 +1,127 @@
+<article class="heatmap-card" [attr.data-metric]="metric" [ngStyle]="themeStyle">
+  <header class="heatmap-card__header">
+    <div class="heatmap-card__heading">
+      <div class="heatmap-card__eyebrow">{{ theme.family }}</div>
+      <div class="heatmap-card__title-row">
+        <div>
+      <h3>{{ title }}</h3>
+          <p class="heatmap-card__subtitle">{{ theme.description }}</p>
+        </div>
+      </div>
+      <div class="heatmap-card__chips">
+        <span class="heatmap-chip heatmap-chip--accent">{{ availableDotsCount }} avec données</span>
+        <span class="heatmap-chip" *ngIf="unavailableDotsCount">{{ unavailableDotsCount }} indisponibles</span>
+        <span class="heatmap-chip" *ngIf="activeRegionCount">{{ activeRegionCount }} région<span *ngIf="activeRegionCount > 1">s</span> mise<span *ngIf="activeRegionCount > 1">s</span> en évidence</span>
+        <span class="heatmap-chip heatmap-chip--range" *ngIf="legendRangeLabel">{{ legendRangeLabel }}</span>
+      </div>
+    </div>
+
+    <div class="heatmap-card__aside">
+      <div class="heatmap-card__hint">Carte des régions de France</div>
+    </div>
+  </header>
+
+  <div class="heatmap-card__map" *ngIf="hasMapData; else noData">
+    <div class="heatmap-card__map-head">
+      <span>{{ legendLabel }}</span>
+      <div class="heatmap-card__map-actions">
+        <span class="heatmap-card__zoom-hint">{{ zoomInteractionHint }}</span>
+        <button *ngIf="projectedDots.length" type="button" class="heatmap-card__toggle" (click)="toggleStations()">{{ stationVisibilityLabel }}</button>
+      </div>
+    </div>
+
+    <div
+      #board
+      class="heatmap-card__france-board"
+      [class.heatmap-card__france-board--stations-visible]="showStations"
+      (wheel)="onWheelZoom($event, board)"
+      (dblclick)="resetZoom()"
+      aria-label="Carte de France thermique avec regions et stations">
+      <div class="france-board__active-name" *ngIf="activeRegionCount">{{ highlightedRegionLabel }}</div>
+
+      <div class="heatmap-card__zoom-layer" [ngStyle]="zoomLayerStyle">
+        <svg class="heatmap-card__france-svg" viewBox="0 0 633 582" role="img" aria-hidden="true">
+          <polygon
+            *ngFor="let region of regionShapes"
+            class="france-board__region-shape"
+            [class.france-board__region-shape--active]="isRegionActive(region)"
+            [class.france-board__region-shape--interactive]="isRegionActive(region) && projectedDots.length"
+            [attr.points]="region.points"
+            [ngStyle]="getRegionStyle(region)"
+            (click)="onRegionShapeClick(region)">
+          </polygon>
+
+          <text
+            *ngFor="let region of regionShapes"
+            class="france-board__region-label"
+            [class.france-board__region-label--active]="isRegionActive(region)"
+            [attr.x]="region.labelX"
+            [attr.y]="region.labelY"
+            [attr.font-size]="getRegionLabelSize(region)">
+            <tspan
+              *ngFor="let line of region.labelLines; let index = index"
+              [attr.x]="region.labelX"
+              [attr.dy]="getRegionLabelLineOffset(region, index)">
+              {{ line }}
+            </tspan>
+          </text>
+        </svg>
+
+        <button
+          *ngFor="let dot of projectedDots"
+          type="button"
+          class="france-board__dot"
+          [class.france-board__dot--selected]="isSelected(dot)"
+          [class.france-board__dot--muted]="dot.value === null"
+          [style.left.px]="dot.x"
+          [style.top.px]="dot.y"
+          [style.--dot-color]="dot.color"
+          [attr.aria-label]="dot.stationName + ' ' + dot.label"
+          [title]="dot.stationName + ' - ' + dot.label"
+          (click)="selectDot(dot)">
+        </button>
+
+        <div
+          *ngIf="showStations && selectedFocusStyle"
+          class="france-board__focus"
+          [ngStyle]="selectedFocusStyle">
+        </div>
+      </div>
+
+      <button
+        *ngIf="selectedRegionPoints.length && projectedDots.length && !showStations"
+        type="button"
+        class="france-board__region-cta"
+        (click)="toggleStations()">
+        Cliquer pour afficher les stations
+      </button>
+    </div>
+  </div>
+
+  <div class="heatmap-card__detail" *ngIf="selectedDot as detail">
+    <div class="heatmap-card__detail-top">
+      <div>
+        <div class="detail-station">{{ detail.stationName }}</div>
+        <div class="detail-code">Station {{ detail.stationCode }}</div>
+      </div>
+      <div class="detail-side">
+        <div class="detail-badge" [class.detail-badge--muted]="detail.value === null">{{ getStatusLabel(detail) }}</div>
+        <div class="detail-value">{{ detail.label }}</div>
+      </div>
+    </div>
+    <div class="detail-coords">
+      Position : {{ detail.lat | number:'1.2-2' }}, {{ detail.lng | number:'1.2-2' }}
+    </div>
+  </div>
+
+  <ng-template #noData>
+    <div class="heatmap-card__empty">Aucune donnée de station exploitable pour cette variable.</div>
+  </ng-template>
+
+  <app-geo-heatmap-legend
+    [label]="legendLabel"
+    [stops]="stops"
+    [activeMin]="activeRangeMin"
+    [activeMax]="activeRangeMax"
+    (rangeChange)="onLegendRangeChange($event)"></app-geo-heatmap-legend>
+</article>

@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# uv
+.uv/
+uv.lock
+
+# Build / packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+*.whl
+
+# Caches & tooling
+.pytest_cache/
+.mypy_cache/
+.pytype/
+.cache/
+.coverage
+htmlcov/
+
+# Logs
+*.log
+
+# Data / ETL outputs
+data/raw/monthly
+data/raw/daily
+data/stations_data
+data/merged_data
+data/clean_data
+output/
+*.csv
+
+*.avro
+# JetBrains IDEs
+.idea/
+*.iml
+
+# Zed editor
+.zed/
+.zed_settings.json
+
+# OS
+.DS_Store
+Thumbs.db

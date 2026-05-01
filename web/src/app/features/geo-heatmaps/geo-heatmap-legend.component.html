@@ -1,0 +1,28 @@
+<div class="legend" *ngIf="stops.length">
+  <div class="legend-label">{{ label }}</div>
+  <div class="legend-bar-wrap">
+    <div class="legend-bar" [style.background]="gradientStyle"></div>
+    <div class="legend-bar__selection" [ngStyle]="selectedTrackStyle"></div>
+    <input
+      class="legend-range legend-range--min"
+      type="range"
+      [min]="minStopValue"
+      [max]="maxStopValue"
+      [value]="currentMin"
+      (input)="onMinInput(($any($event.target)).value)">
+    <input
+      class="legend-range legend-range--max"
+      type="range"
+      [min]="minStopValue"
+      [max]="maxStopValue"
+      [value]="currentMax"
+      (input)="onMaxInput(($any($event.target)).value)">
+  </div>
+  <div class="legend-values">
+    <span *ngFor="let stop of stops">{{ stop.label }}</span>
+  </div>
+  <div class="legend-active-values">
+    <span>Min {{ currentMin }}</span>
+    <span>Max {{ currentMax }}</span>
+  </div>
+</div>

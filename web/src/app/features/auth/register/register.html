@@ -1,0 +1,73 @@
+<div class="register-page">
+  <div class="register-card">
+
+    <div class="register-header">
+      <div class="register-logo">
+        <span class="register-logo-icon">☁️</span>
+        <span class="register-logo-text">Météo Sphère</span>
+      </div>
+      <h1>Créer un compte</h1>
+    </div>
+
+    <form [formGroup]="registerForm" class="register-form" (ngSubmit)="register()">
+
+      <div class="field-group">
+        <label class="field">
+          <span>Prénom</span>
+          <input type="text" formControlName="first_name" placeholder="Ex: Mamoudou" />
+          <small class="field-error" *ngIf="f['first_name'].invalid && f['first_name'].touched">
+            Prénom requis
+          </small>
+        </label>
+        <label class="field">
+          <span>Nom</span>
+          <input type="text" formControlName="last_name" placeholder="Ex: Nabe" />
+          <small class="field-error" *ngIf="f['last_name'].invalid && f['last_name'].touched">
+            Nom requis
+          </small>
+        </label>
+      </div>
+
+      <label class="field">
+        <span>Email</span>
+        <input type="email" formControlName="email" placeholder="ex: nabe@email.com" />
+        <small class="field-error" *ngIf="f['email'].invalid && f['email'].touched">
+          Email invalide
+        </small>
+      </label>
+
+      <div class="field-group">
+        <label class="field">
+          <span>Mot de passe</span>
+          <input type="password" formControlName="password" placeholder="••••••••" />
+          <small class="field-error" *ngIf="f['password'].invalid && f['password'].touched">
+            Minimum 6 caractères
+          </small>
+        </label>
+        <label class="field">
+          <span>Confirmer le mot de passe</span>
+          <input type="password" formControlName="confirmPassword" placeholder="••••••••" />
+          <small class="field-error" *ngIf="passwordMismatch">
+            Les mots de passe ne correspondent pas
+          </small>
+        </label>
+      </div>
+
+      <button type="submit" class="btn-primary" [disabled]="submitting">
+        {{ submitting ? 'Création...' : 'Créer mon compte' }}
+      </button>
+
+      <div *ngIf="errorMessage" class="error-msg">
+        <span class="error-icon">!</span>
+        {{ errorMessage }}
+      </div>
+
+    </form>
+
+    <div class="register-footer">
+      <span>Déjà un compte ?</span>
+      <button type="button" class="link" routerLink="/login">Se connecter</button>
+    </div>
+
+  </div>
+</div>

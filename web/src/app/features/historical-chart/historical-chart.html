@@ -1,0 +1,129 @@
+<!--<<div class="chart-title-underline">
+  <span class="chart-title">Évolution annuelle</span> 
+  <div class="chart-title-bar"></div>
+</div>-->
+
+<div class="historical-chart-container">
+
+  <div class="chart-header">
+
+    <!-- Boutons type de données -->
+    <div class="chart-type-selector">
+      <ng-container *ngFor="let type of types">
+        <div class="correlation-button-group"
+             *ngIf="type.key === 'correlation'; else defaultTypeButton"
+             [ngStyle]="selectedType === 'correlation' ? {
+               '--correlation-accent': currentCorrelationPalette.accent,
+               '--correlation-soft': currentCorrelationPalette.soft,
+               '--correlation-border': currentCorrelationPalette.border
+             } : null">
+          <button
+            [class.selected]="selectedType === type.key"
+            (click)="setType(type.key)"
+          >
+            <span>{{ type.label }}</span>
+          </button>
+          <div class="correlation-dropdown" *ngIf="correlationMenuOpen">
+            <button
+              type="button"
+              class="correlation-option"
+              *ngFor="let option of correlationOptions"
+              [class.selected]="selectedCorrelation === option.key"
+              (click)="setCorrelation(option.key)">
+              {{ option.label }}
+            </button>
+          </div>
+        </div>
+        <ng-template #defaultTypeButton>
+          <button
+            [class.selected]="selectedType === type.key"
+            (click)="setType(type.key)"
+          >
+            <span>{{ type.label }}</span>
+          </button>
+        </ng-template>
+      </ng-container>
+    </div>
+
+    <div class="chart-filters">
+    <!-- Menu Tous les mois -->
+   <!--  <div class="chart-month-selector">
+      <label for="month-select">Tous les mois :</label>
+      <mat-select id="month-select">
+        <mat-option *ngFor="let month of months" [value]="month">
+          {{ month }}
+        </mat-option>
+      </mat-select>
+    </div> -->
+
+    <!-- Sélecteur d'année -->
+    <div class="chart-year-selector">
+      <label for="year-select">Année :</label>
+      <mat-select
+        [(ngModel)]="selectedYear"
+        (selectionChange)="onYearChange($event.value)"
+        id="year-select"
+      >
+        <mat-option [value]="'all'">Toutes</mat-option>
+        <mat-option *ngFor="let year of availableYears" [value]="year">
+          {{ year }}
+        </mat-option>
+      </mat-select>
+    </div>
+    </div>
+
+  </div>
+
+  <div class="correlation-hero"
+       *ngIf="selectedType === 'correlation'"
+       [ngStyle]="{
+         '--correlation-accent': currentCorrelationPalette.accent,
+         '--correlation-soft': currentCorrelationPalette.soft,
+         '--correlation-border': currentCorrelationPalette.border
+       }">
+    <div class="correlation-hero-copy">
+      <div class="correlation-eyebrow">Analyse croisée</div>
+      <div class="correlation-title-row">
+        <h3 class="correlation-title">{{ selectedCorrelationLabel }}</h3>
+        <span class="correlation-badge">
+          {{ selectedYear === 'all' ? 'Toutes les années' : selectedYear }}
+        </span>
+      </div>
+      <p class="correlation-analysis">{{ correlationNarrative }}</p>
+    </div>
+    <div class="correlation-stats">
+      <div class="correlation-stat-card">
+        <span class="stat-label">Observations</span>
+        <strong class="stat-value">{{ correlationInsight.count }}</strong>
+      </div>
+      <div class="correlation-stat-card">
+        <span class="stat-label">Coefficient</span>
+        <strong class="stat-value">{{ correlationInsight.coefficient !== null ? (correlationInsight.coefficient | number:'1.2-2') : 'N/A' }}</strong>
+      </div>
+      <div class="correlation-stat-card">
+        <span class="stat-label">Lecture</span>
+        <strong class="stat-value">{{ correlationInsight.strength }} {{ correlationInsight.direction }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Graphique -->
+  <div class="historical-chart-surface"
+       [ngStyle]="selectedType === 'correlation' ? {
+         '--correlation-accent': currentCorrelationPalette.accent,
+         '--correlation-soft': currentCorrelationPalette.soft,
+         '--correlation-border': currentCorrelationPalette.border
+       } : null">
+    <canvas id="historicalChart"></canvas>
+  </div>
+
+  <!-- Message si pas de données -->
+  <div
+    *ngIf="evolutionData.length === 0"
+    class="no-data-message"
+    style="margin-top:20px;color:#888;font-weight:600;text-align:center;"
+  >
+    Aucune donnée disponible pour le graphique.
+  </div>
+
+</div>

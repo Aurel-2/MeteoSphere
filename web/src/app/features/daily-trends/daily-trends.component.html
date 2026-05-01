@@ -1,0 +1,192 @@
+<div class="daily-evolution-title-row">
+  <!-- <h2 class="daily-evolution-title">Évolution journalière</h2> -->
+  <!--<div class="daily-evolution-underline"></div>-->
+</div>
+<div class="daily-evolution-container">
+  <div class="metric-selector">
+    <ng-container *ngFor="let metric of metrics">
+      <div class="correlation-button-group"
+           *ngIf="metric.key === 'correlation'; else defaultMetricButton"
+           [ngStyle]="selectedMetric === 'correlation' ? {
+             '--correlation-accent': currentCorrelationPalette.accent,
+             '--correlation-soft': currentCorrelationPalette.soft,
+             '--correlation-border': currentCorrelationPalette.border
+           } : null">
+        <button
+          [class.active]="selectedMetric === metric.key"
+          (click)="setMetric(metric.key)">
+          {{ metric.label }}
+        </button>
+        <div class="correlation-dropdown" *ngIf="correlationMenuOpen">
+          <button
+            type="button"
+            class="correlation-option"
+            *ngFor="let option of correlationOptions"
+            [class.selected]="selectedCorrelation === option.key"
+            (click)="setCorrelation(option.key)">
+            {{ option.label }}
+          </button>
+        </div>
+      </div>
+      <ng-template #defaultMetricButton>
+        <button
+          [class.active]="selectedMetric === metric.key"
+          (click)="setMetric(metric.key)">
+          {{ metric.label }}
+        </button>
+      </ng-template>
+    </ng-container>
+    <div class="select-group">
+      <select [(ngModel)]="selectedYear" (ngModelChange)="onYearChange($event)">
+        <option *ngFor="let year of years" [ngValue]="year">{{ year }}</option>
+      </select>
+      <select [(ngModel)]="selectedMonthIndex" (ngModelChange)="onMonthChange($event)">
+        <option *ngFor="let month of months; let i = index" [ngValue]="i">{{ month }}</option>
+      </select>
+    </div>
+  </div>
+  <div class="correlation-hero"
+       *ngIf="selectedMetric === 'correlation'"
+       [ngStyle]="{
+         '--correlation-accent': currentCorrelationPalette.accent,
+         '--correlation-soft': currentCorrelationPalette.soft,
+         '--correlation-border': currentCorrelationPalette.border
+       }">
+    <div class="correlation-hero-copy">
+      <div class="correlation-eyebrow">Analyse croisée</div>
+      <div class="correlation-title-row">
+        <h3 class="correlation-title">{{ selectedCorrelationLabel }}</h3>
+        <span class="correlation-badge">{{ months[selectedMonthIndex] }} {{ selectedYear }}</span>
+      </div>
+      <p class="correlation-analysis">
+        {{ correlationNarrative }}
+      </p>
+    </div>
+    <div class="correlation-stats">
+      <div class="correlation-stat-card">
+        <span class="stat-label">Observations</span>
+        <strong class="stat-value">{{ correlationInsight.count }}</strong>
+      </div>
+      <div class="correlation-stat-card">
+        <span class="stat-label">Coefficient</span>
+        <strong class="stat-value">{{ correlationInsight.coefficient !== null ? (correlationInsight.coefficient | number:'1.2-2') : 'N/A' }}</strong>
+      </div>
+      <div class="correlation-stat-card">
+        <span class="stat-label">Lecture</span>
+        <strong class="stat-value">{{ correlationInsight.strength }} {{ correlationInsight.direction }}</strong>
+      </div>
+    </div>
+  </div>
+  <div class="daily-chart-wrapper"
+       style="position:relative;"
+       [ngStyle]="selectedMetric === 'correlation' ? {
+         '--correlation-accent': currentCorrelationPalette.accent,
+         '--correlation-soft': currentCorrelationPalette.soft,
+         '--correlation-border': currentCorrelationPalette.border
+       } : null">
+    <canvas #dailyChart></canvas>
+        <div *ngIf="popupVisible && popupDayIdx !== null" 
+          class="day-popup custom-popup popup-{{selectedMetric}}"
+          style="position:absolute; left:50%; top:40px; transform:translateX(-50%); z-index:1000; min-width:240px;">
+      <button class="popup-close" (click)="closePopup()" 
+              style="position:absolute;top:8px;right:12px;font-size:18px;background:none;border:none;cursor:pointer;color:#888;">&times;</button>
+      <div class="popup-title" style="font-weight:bold; margin-bottom:10px; color:#ff9800; font-size:16px;">Détail du jour {{ popupDayIdx + 1 }} {{ months[selectedMonthIndex] }} {{ selectedYear }}</div>
+      <ng-container *ngIf="popupDayIdx !== null">
+        <ng-container *ngIf="getDayDetails(popupDayIdx) as details">
+          <ng-container [ngSwitch]="selectedMetric">
+            <ng-container *ngSwitchCase="'temperature'">
+              <div class="popup-row"><span class="dot dot-red"></span> Maximum quotidien : <span style="color:#d32f2f;font-size:1.1em;vertical-align:middle;">&#8593;</span> {{ details.max | number:'1.2-2' }}°</div>
+              <div class="popup-row"><span class="dot dot-white"></span> Record journalier historique : <span style="color:#d32f2f;font-size:1.1em;vertical-align:middle;">&#8593;</span> {{ details.recordMax | number:'1.2-2' }}°</div>
+              <div class="popup-row"><span class="dot dot-blue"></span> Minimum quotidien : <span style="color:#2196f3;font-size:1.1em;vertical-align:middle;">&#8595;</span> {{ details.min | number:'1.2-2' }}°</div>
+              <div class="popup-row"><span class="dot dot-lightblue"></span> Minimum journalier historique : <span style="color:#2196f3;font-size:1.1em;vertical-align:middle;">&#8595;</span> {{ details.recordMin | number:'1.2-2' }}°</div>
+              <div class="popup-row"><span class="dot dot-orange"></span> Moyenne du jour : {{ details.tempMean | number:'1.2-2' }}°</div>
+            </ng-container>
+            <ng-container *ngSwitchCase="'precipitation'">
+              <div class="popup-row"><span class="dot dot-blue"></span> Précipitations totales : {{ details.precipTotal | number:'1.2-2' }} mm</div>
+            </ng-container>
+            <ng-container *ngSwitchCase="'humidity'">
+              <div class="popup-row"><span class="dot dot-blue"></span> Humidité moyenne : {{ details.humidityMean | number:'1.2-2' }} %</div>
+            </ng-container>
+            <ng-container *ngSwitchCase="'wind'">
+              <div class="popup-row"><span class="dot dot-blue"></span> Vent moyen : {{ details.windSpeedMean | number:'1.2-2' }} km/h</div>
+              <div class="popup-row"><span class="dot dot-orange"></span> Rafale max : {{ details.windGustMax | number:'1.2-2' }} km/h</div>
+            </ng-container>
+          </ng-container>
+        </ng-container>
+      </ng-container>
+    </div>
+  <style>
+  .custom-popup {
+    background: #fffbe7;
+    border: 2px solid #ff9800;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px #0002;
+    padding: 18px 20px 14px 18px;
+    min-width: 240px;
+    max-width: 320px;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .popup-temperature {
+    border-color: #ff9800;
+    background: #fffbe7;
+  }
+  .popup-precipitation {
+    border-color: #2196f3;
+    background: #e3f2fd;
+  }
+  .popup-humidity {
+    border-color: #00bcd4;
+    background: #e0f7fa;
+  }
+  .popup-wind {
+    border-color: #8d6e63;
+    background: #f3e5e1;
+  }
+  .popup-title {
+    color: #ff9800;
+    font-weight: bold;
+    font-size: 16px;
+    margin-bottom: 10px;
+  }
+  .popup-row {
+    margin-bottom: 6px;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+  }
+  .dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 7px;
+    vertical-align: middle;
+  }
+  .dot-red { background: #ff5252; }
+  .dot-white { background: #fff; border: 1px solid #ccc; }
+  .dot-blue { background: #2196f3; }
+  .dot-lightblue { background: #90caf9; }
+  .dot-orange { background: #ff9800; }
+  .dot-yellow { background: #ffe082; border: 1px solid #ff9800; }
+  .popup-close {
+    color: #888;
+    font-size: 18px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    position: absolute;
+    top: 8px;
+    right: 12px;
+  }
+  .popup-close:hover {
+    color: #ff9800;
+  }
+  </style>
+  </div>
+  <div class="daily-chart-footer"></div>
+
+  <!-- 
+  <div style="position:fixed;bottom:10px;left:10px;z-index:9999;background:#fffbe7;border:1px solid #ff9800;padding:8px 14px;font-size:13px;box-shadow:0 2px 8px #0002;">
+    <b>[DEBUG]</b> popupDayIdx: {{ popupDayIdx }} | popupVisible: {{ popupVisible }}
+  </div>-->
+</div>

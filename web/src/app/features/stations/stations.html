@@ -1,0 +1,303 @@
+﻿<div class="st-shell">
+
+  <!-- Bannière erreur -->
+  @if (hasError) {
+    <div class="st-error" role="alert" aria-live="assertive">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      <p>{{ errorMessage }}</p>
+    </div>
+  }
+
+  <!-- Corps principal : carte + liste -->
+  <div class="st-body">
+
+    <!-- ── Panneau carte ──────────────────────────────────────────── -->
+    <section class="st-map-panel" aria-label="Carte des stations">
+
+      <!-- Filtres -->
+      <div class="st-filters">
+
+        <div class="f-pill">
+          <mat-icon>public</mat-icon>
+          <select
+            [ngModel]="selectedRegion"
+            (ngModelChange)="selectRegion($event)"
+            aria-label="Région"
+          >
+            @for (r of regions; track r.id) {
+              <option [ngValue]="r">{{ r.name }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="f-pill">
+          <mat-icon>apartment</mat-icon>
+          <select
+            [(ngModel)]="selectedDept"
+            (change)="refineByDept(selectedDept)"
+            aria-label="Département"
+          >
+            <option [ngValue]="null">Tous dép.</option>
+            @for (d of departments; track d) {
+              <option [value]="d">{{ d }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="f-pill">
+          <mat-icon>search</mat-icon>
+          <input
+            class="f-search"
+            [ngModel]="searchQuery()"
+            (ngModelChange)="updateSearchQuery($event)"
+            type="search"
+            placeholder="Rechercher…"
+            aria-label="Rechercher une station"
+          />
+        </div>
+
+        <button
+          type="button"
+          class="f-pill f-pill-toggle"
+          [class.active]="favoritesOnlyFilter()"
+          [disabled]="!isLoggedIn"
+          (click)="toggleFavoritesOnlyFilter()"
+          [attr.aria-pressed]="favoritesOnlyFilter()"
+          [attr.aria-label]="favoritesOnlyFilter() ? 'Afficher toutes les stations' : 'Afficher uniquement mes favoris'"
+          [title]="isLoggedIn ? 'Afficher uniquement mes favoris' : 'Connectez-vous pour filtrer vos favoris'"
+        >
+          <mat-icon>{{ favoritesOnlyFilter() ? 'star' : 'star_outline' }}</mat-icon>
+          <span>Mes favoris</span>
+        </button>
+
+        <button
+          type="button"
+          class="f-pill f-pill-toggle predictions"
+          [class.active]="predictionsOnlyFilter()"
+          [disabled]="!isLoggedIn"
+          (click)="togglePredictionsOnlyFilter()"
+          [attr.aria-pressed]="predictionsOnlyFilter()"
+          [attr.aria-label]="predictionsOnlyFilter() ? 'Afficher toutes les stations' : 'Afficher uniquement les stations avec prédiction'"
+          [title]="isLoggedIn ? 'Afficher uniquement les stations avec prédiction' : 'Connectez-vous pour filtrer les prédictions'"
+        >
+          <mat-icon>{{ predictionsOnlyFilter() ? 'science' : 'science' }}</mat-icon>
+          <span>Prédictions</span>
+        </button>
+
+        <span class="f-spacer"></span>
+        <span class="f-count">{{ filteredStations().length }} station{{ filteredStations().length !== 1 ? 's' : '' }}</span>
+
+      </div>
+
+      <!-- Carte Leaflet -->
+      <div class="st-map">
+        <div id="map-container"></div>
+
+        @if (!isLoading && !hasVisibleStations) {
+          <div class="map-empty" role="status">
+            <mat-icon>search_off</mat-icon>
+            <span>Aucune station pour ces filtres</span>
+          </div>
+        }
+
+      </div>
+
+    </section>
+
+    <!-- ── Panneau liste ──────────────────────────────────────────── -->
+    <aside class="st-list-panel">
+
+      <div class="lp-header">
+        <h3>Stations</h3>
+      </div>
+
+      <div class="lp-scroll">
+
+        @if (isLoading) {
+          <div class="st-skeleton">
+            @for (_ of [1,2,3,4,5]; track $index) {
+              <div class="sk-item"></div>
+            }
+          </div>
+        } @else if (hasVisibleStations) {
+          @for (s of filteredStations(); track s.code) {
+            <div
+              class="st-card"
+              [class.active]="selectedStationCode() === s.code"
+              (click)="clickStation(s.code)"
+              tabindex="0"
+              (keyup.enter)="clickStation(s.code)"
+              (keyup.space)="clickStation(s.code)"
+              role="button"
+              [attr.aria-label]="'Station ' + s.name"
+              [attr.aria-pressed]="selectedStationCode() === s.code"
+            >
+              <div class="sc-main-row">
+                <div class="sc-bar {{ getStatusClass(s.status) }}"></div>
+
+                <div class="sc-content">
+                  <div class="sc-name">{{ s.name }}</div>
+                  <div class="sc-meta">
+                    <span class="sc-code">{{ s.code }}</span>
+                    <span class="sc-status {{ getStatusClass(s.status) }}">{{ getStatusLabel(s.status) }}</span>
+                  </div>
+                </div>
+
+                <button
+                  class="sc-fav"
+                  [class.active]="isFavorite(getStationId(s.code))"
+                  (click)="$event.stopPropagation(); toggleFavorite(getStationId(s.code))"
+                  [attr.aria-label]="isFavorite(getStationId(s.code)) ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+                >
+                  <mat-icon>{{ isFavorite(getStationId(s.code)) ? 'star' : 'star_outline' }}</mat-icon>
+                </button>
+              </div>
+
+              <!-- Détail inline — visible uniquement si carte active -->
+              @if (selectedStationCode() === s.code) {
+                <div class="sc-detail" aria-live="polite">
+                  @if (isDetailLoading) {
+                    <div class="sc-detail-loading">
+                      <mat-spinner diameter="14"></mat-spinner>
+                      <span>Chargement…</span>
+                    </div>
+                  } @else if (selectedStation(); as d) {
+                    <div class="sc-detail-grid">
+                      <span class="sd-key">Lat / Lon</span>
+                      <span class="sd-val">{{ d.latitude | number:'1.3-3' }}, {{ d.longitude | number:'1.3-3' }}</span>
+                      @if (d.startDate) {
+                        <span class="sd-key">Ouverture</span>
+                        <span class="sd-val">{{ d.startDate | date:'dd/MM/yyyy' }}</span>
+                      }
+                      @if (d.endDate) {
+                        <span class="sd-key">Fermeture</span>
+                        <span class="sd-val">{{ d.endDate | date:'dd/MM/yyyy' }}</span>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+
+            </div>
+          }
+        } @else {
+          <div class="st-empty" role="status">
+            <mat-icon>location_off</mat-icon>
+            <span>Aucune station</span>
+          </div>
+        }
+
+      </div>
+    </aside>
+
+  </div>
+
+  <footer class="st-export">
+
+    <div class="ex-label">
+      <mat-icon>download</mat-icon>
+      <span>Export station</span>
+    </div>
+
+    <div class="ex-sep"></div>
+
+    <div class="ex-fields">
+
+      @if (!isLoggedIn) {
+        <p class="ex-feedback ex-feedback-warning" aria-live="polite">
+          Connectez-vous pour exporter les stations.
+        </p>
+      }
+
+      <label class="ex-field ex-f-station">
+        <span class="ex-field-label">Station</span>
+        <select
+          [(ngModel)]="exportStationCode"
+          (ngModelChange)="onExportStationChange($event)"
+          class="ex-select"
+          [disabled]="!isLoggedIn"
+          aria-label="Station à exporter"
+        >
+          <option value="">Choisir…</option>
+          @for (s of filteredStations(); track s.code) {
+            <option [value]="s.code">{{ s.name }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="ex-field ex-f-type">
+        <span class="ex-field-label">Type</span>
+        <select
+          [(ngModel)]="exportMode"
+          (ngModelChange)="onExportModeChange($event)"
+          class="ex-select"
+          [disabled]="!isLoggedIn"
+          aria-label="Type de données"
+        >
+          <option value="monthly">Mensuel</option>
+          <option value="daily">Journalier</option>
+        </select>
+      </label>
+
+      @if (exportMode === 'monthly') {
+        <label class="ex-field ex-f-year">
+          <span class="ex-field-label">Année</span>
+          <input
+            type="number"
+            [(ngModel)]="exportMonthlyYear"
+            (ngModelChange)="onExportPeriodChange()"
+            class="ex-input"
+            [disabled]="!isLoggedIn"
+            min="1900"
+            max="2100"
+            step="1"
+            aria-label="Année d'export mensuel"
+          />
+        </label>
+      } @else {
+        <label class="ex-field ex-f-month">
+          <span class="ex-field-label">Mois</span>
+          <input
+            type="month"
+            [(ngModel)]="exportDailyMonth"
+            (ngModelChange)="onExportPeriodChange()"
+            class="ex-input"
+            [disabled]="!isLoggedIn"
+            aria-label="Mois d'export journalier"
+          />
+        </label>
+      }
+
+      <div class="ex-field ex-f-btn">
+        <button
+          class="ex-btn"
+          [disabled]="!canExport"
+          (click)="exportCsvForStation(exportStationCode)"
+          [attr.aria-label]="isExportLoading ? 'Export en cours' : 'Télécharger export'"
+        >
+          @if (isExportLoading) {
+            <mat-spinner diameter="16"></mat-spinner>
+            <span>Export...</span>
+          } @else {
+            <mat-icon>download</mat-icon>
+            <span>Exporter CSV</span>
+          }
+        </button>
+      </div>
+
+      @if (!exportErrorMessage && !exportSuccessMessage && exportStationCode && exportValidationError; as validationMessage) {
+        <p class="ex-feedback ex-feedback-warning" aria-live="polite">{{ validationMessage }}</p>
+      }
+
+      @if (exportErrorMessage) {
+        <p class="ex-feedback ex-feedback-error" role="alert" aria-live="assertive">{{ exportErrorMessage }}</p>
+      }
+
+      @if (exportSuccessMessage) {
+        <p class="ex-feedback ex-feedback-success" aria-live="polite">{{ exportSuccessMessage }}</p>
+      }
+
+    </div>
+  </footer>
+
+</div>

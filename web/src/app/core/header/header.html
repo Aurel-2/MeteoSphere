@@ -1,0 +1,107 @@
+<div class="header-shell">
+  <div class="sky-bar"></div>
+
+  <mat-toolbar class="header">
+    <!-- ── Logo ── -->
+    <a aria-label="Accueil Météo Sphère" class="logo" routerLink="/home">
+      <div class="logo-icon">
+        <mat-icon>wb_cloudy</mat-icon>
+      </div>
+      <div class="logo-name">
+        <span class="logo-brand">Météo Sphère</span>
+        <span class="logo-sub">Analyse & Visualisaiion</span>
+      </div>
+    </a>
+
+    <!-- ── Navigation ── -->
+    <nav aria-label="Navigation principale" class="nav">
+      <a class="nav-link" routerLink="/home" routerLinkActive="active">
+        <mat-icon>home</mat-icon>
+        Analyse historique
+      </a>
+
+      <a class="nav-link" routerLink="/stations" routerLinkActive="active">
+        <mat-icon>cell_tower</mat-icon>
+        Stations
+      </a>
+      <a class="nav-link" routerLink="/realtime" routerLinkActive="active">
+        <mat-icon>sensors</mat-icon>
+        Météo en temps réel
+      </a>
+    </nav>
+
+    <span class="spacer"></span>
+
+    <!-- ── Actions ── -->
+    <div class="actions">
+      <div aria-hidden="true" class="v-divider"></div>
+
+      <!-- Thème -->
+      <button
+        [matMenuTriggerFor]="themeMenu"
+        aria-label="Changer de thème"
+        class="action-btn"
+        mat-icon-button
+      >
+        <mat-icon>contrast</mat-icon>
+      </button>
+
+      <!-- Login -->
+      <button (click)="onLoginClick()" aria-label="Compte" class="action-btn" mat-icon-button>
+        <mat-icon> {{ (isLogged$ | async) ? 'account_circle' : 'person' }} </mat-icon>
+      </button>
+    </div>
+  </mat-toolbar>
+</div>
+
+<!-- ── Menu thème ── -->
+<mat-menu #themeMenu="matMenu" class="theme-menu compact-theme-menu">
+  <mat-radio-group
+    [value]="currentTheme"
+    (change)="setTheme($event.value)"
+    class="theme-radio-group-vertical"
+  >
+    <mat-radio-button class="theme-radio-item" value="dark">
+      <span>Sombre</span>
+      <span
+        class="theme-color-preview"
+        style="background: linear-gradient(90deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)"
+      ></span>
+    </mat-radio-button>
+    <mat-radio-button class="theme-radio-item" value="aurora">
+      <span>Azure & Blue</span>
+      <span
+        class="theme-color-preview"
+        style="background: linear-gradient(90deg, #e3f2fd 60%, #1976d2 100%)"
+      ></span>
+    </mat-radio-button>
+    <mat-radio-button class="theme-radio-item" value="magenta">
+      <span>Magenta & Violet</span>
+      <span
+        class="theme-color-preview"
+        style="background: linear-gradient(90deg, #8e24aa 60%, #d500f9 100%)"
+      ></span>
+    </mat-radio-button>
+    <mat-radio-button class="theme-radio-item" value="ocean">
+      <span>Cyan & Orange</span>
+      <span
+        class="theme-color-preview"
+        style="background: linear-gradient(90deg, #00bcd4 60%, #ff9800 100%)"
+      ></span>
+    </mat-radio-button>
+    <mat-radio-button class="theme-radio-item" value="heat">
+      <span>Canicule</span>
+      <span
+        class="theme-color-preview"
+        style="background: linear-gradient(90deg, #ffb357 60%, #ff7e1e 100%)"
+      ></span>
+    </mat-radio-button>
+    <mat-radio-button class="theme-radio-item" value="deepblue">
+      <span>Bleu profond</span>
+      <span
+        class="theme-color-preview"
+        style="background: linear-gradient(90deg, #23528a 60%, #285b8e 100%)"
+      ></span>
+    </mat-radio-button>
+  </mat-radio-group>
+</mat-menu>

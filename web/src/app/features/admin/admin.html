@@ -1,0 +1,231 @@
+<div class="admin-container">
+  <section class="admin-banner" aria-labelledby="admin-title">
+    <div class="admin-banner__content">
+      <p class="eyebrow">Centre d'administration</p>
+      <h1 id="admin-title">Dashboard Météo Sphère</h1>
+      <p class="admin-banner__description">
+        Vue d'ensemble des services, des données et des comptes.
+      </p>
+
+      <div class="admin-banner__actions">
+        <button type="button" class="btn-primary" (click)="refreshDashboard()" [disabled]="loading">
+          {{ loading ? 'Actualisation...' : 'Actualiser' }}
+        </button>
+        <a [href]="grafanaUrl" target="_blank" rel="noopener noreferrer" class="btn-link">Ouvrir Grafana</a>
+        <a [href]="prometheusUrl" target="_blank" rel="noopener noreferrer" class="btn-link">Ouvrir Prometheus</a>
+        <button type="button" class="btn-link" (click)="logout()">Déconnexion</button>
+      </div>
+    </div>
+
+  </section>
+
+  @if (probeIssues().length > 0) {
+    <section class="section" aria-live="polite">
+      <div class="alert-banner" role="status">
+        Probes en anomalie: {{ probeIssues().join(' | ') }}
+      </div>
+    </section>
+  }
+
+  <section class="section">
+    <div class="section-header">
+      <h2>Indicateurs globaux</h2>
+      <span>{{ loading ? 'Chargement...' : 'Synchronisé' }}</span>
+    </div>
+
+    <div class="metrics-grid">
+      @for (metric of kpis; track metric.label) {
+        <article
+          class="metric-card"
+          [class.metric-ok]="metric.status === 'ok'"
+          [class.metric-warn]="metric.status === 'warn'"
+          [class.metric-down]="metric.status === 'down'">
+          <div class="metric-top">
+            <span class="metric-label">{{ metric.label }}</span>
+            <span class="status-badge" [class]="badgeClass(metric.status)">{{ metric.status }}</span>
+          </div>
+          <div class="metric-value">{{ metric.value }}</div>
+          <div class="metric-hint">{{ metric.hint }}</div>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section class="section two-columns">
+    <article class="card service-card">
+      <div class="section-header">
+        <h3>Santé des services</h3>
+        <span>Services</span>
+      </div>
+
+      <div class="service-list">
+        @for (service of systems; track service.key) {
+          <a
+            class="service-row"
+            [class.service-ok]="service.status === 'ok'"
+            [class.service-warn]="service.status === 'warn'"
+            [class.service-down]="service.status === 'down'"
+            [href]="service.url"
+            target="_blank"
+            rel="noopener noreferrer">
+            <div>
+              <strong>{{ service.label }}</strong>
+              <p>{{ service.hint }}</p>
+            </div>
+            <span class="status-badge" [class]="badgeClass(service.status)">{{ service.status }}</span>
+          </a>
+        }
+      </div>
+    </article>
+
+    <article class="card pipeline-card">
+      <div class="section-header">
+        <h3>Pipeline ETL</h3>
+        <span>Exécution</span>
+      </div>
+
+      <p class="pipeline-description">
+        Lance un traitement ciblé et affiche le retour du service ETL.
+      </p>
+
+      <div class="pipeline-control">
+        <label for="pipeline-select">Type de pipeline</label>
+        <div class="etl-control">
+          <select id="pipeline-select" [(ngModel)]="selectedPipeline" [disabled]="pipelineRunning">
+            @for (p of pipelineList; track p) {
+              <option [value]="p">{{ p }}</option>
+            }
+          </select>
+          <button type="button" class="btn-primary" (click)="runSelectedPipeline()" [disabled]="pipelineRunning">
+            {{ pipelineRunning ? 'Exécution...' : 'Lancer' }}
+          </button>
+        </div>
+      </div>
+
+      @if (pipelineMessage) {
+        <div class="console-output" role="log" aria-live="polite">
+          <span class="console-cursor">&gt;</span> {{ pipelineMessage }}
+        </div>
+      }
+
+      <div class="steps-list">
+        <h4>Étapes</h4>
+        <ul>
+          @for (step of pipelineSteps; track step) {
+            <li>{{ step }}</li>
+          }
+        </ul>
+      </div>
+    </article>
+  </section>
+
+  <section class="section">
+    <article class="card user-card">
+      <div class="section-header">
+        <h3>Gestion des utilisateurs</h3>
+        <span>{{ userTableHint }}</span>
+      </div>
+
+      <div class="users-toolbar">
+        <label for="user-search" class="sr-only">Rechercher un utilisateur</label>
+        <input
+          id="user-search"
+          class="search-input"
+          type="search"
+          placeholder="Rechercher par email, nom, rôle ou id"
+          [ngModel]="userSearchQuery"
+          (ngModelChange)="setUserSearchQuery($event)"
+        />
+        @if (userSearchQuery.trim()) {
+          <button type="button" class="btn-link" (click)="setUserSearchQuery('')">Effacer</button>
+        }
+      </div>
+
+      @if (usersWrapper.items.length > 0) {
+        @if (filteredUsers.length > 0) {
+          <div class="users-table-wrap">
+            <table class="users-table" aria-label="Liste des utilisateurs">
+              <thead>
+                <tr>
+                  <th scope="col">ID</th>
+                  <th scope="col">Email</th>
+                  <th scope="col">Rôle</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of pagedUsers; track row.id; let odd = $odd) {
+                  <tr [class.row-odd]="odd">
+                    <td>{{ row.id }}</td>
+                    <td class="cell-email">{{ row.email }}</td>
+                    <td>
+                      <div class="role-edit">
+                        <select
+                          [(ngModel)]="row.roleDraft"
+                          [disabled]="row.updatingRole ?? false"
+                          aria-label="Modifier le rôle">
+                          <option value="USER">User</option>
+                          <option value="ADMIN">Admin</option>
+                        </select>
+                        @if (row.roleDraft !== normalizeRole(row.role)) {
+                          <button
+                            type="button"
+                            class="btn-small"
+                            (click)="updateUserRole(row)"
+                            [disabled]="row.updatingRole">
+                            {{ row.updatingRole ? '...' : 'OK' }}
+                          </button>
+                        }
+                      </div>
+                    </td>
+                    <td>
+                      @if (row.deleting) {
+                        <span class="loader-inline">...</span>
+                      } @else {
+                        <button type="button" class="btn-danger-link" (click)="deleteUser(row)">
+                          Supprimer
+                        </button>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+
+            <div class="pagination">
+              <button
+                type="button"
+                (click)="changeUsersPage(-1)"
+                [disabled]="usersWrapper.page <= 1"
+                aria-label="Page précédente">
+                &lt;
+              </button>
+              <span>Page {{ usersWrapper.page }} / {{ filteredTotalPages }}</span>
+              <button
+                type="button"
+                (click)="changeUsersPage(1)"
+                [disabled]="usersWrapper.page >= filteredTotalPages"
+                aria-label="Page suivante">
+                &gt;
+              </button>
+            </div>
+          </div>
+        } @else {
+          <div class="empty-state">
+            <p>Aucun résultat pour cette recherche.</p>
+          </div>
+        }
+      } @else {
+        <div class="empty-state">
+          <p>Aucun utilisateur trouvé ou accès non autorisé.</p>
+        </div>
+      }
+
+      @if (userTableError) {
+        <div class="error-box" role="alert">
+          {{ userTableError }}
+        </div>
+      }
+    </article>
+  </section>
+</div>

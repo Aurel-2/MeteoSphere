@@ -1,0 +1,72 @@
+<app-header></app-header>
+
+<nav class="side-menu" aria-label="Navigation principale">
+	<a routerLink="/home" routerLinkActive="is-active">
+		<mat-icon class="menu-icon">home</mat-icon>
+		<span>Accueil</span>
+	</a>
+	<a routerLink="/home" [fragment]="'analysis-radar'" routerLinkActive="is-active">
+		<mat-icon class="menu-icon">radar</mat-icon>
+		<span>Radar</span>
+	</a>
+	<a routerLink="/compte" routerLinkActive="is-active">
+		<mat-icon class="menu-icon">person</mat-icon>
+		<span>Compte</span>
+	</a>
+	@if (showAdminLink) {
+	<a routerLink="/admin" routerLinkActive="is-active">
+		<mat-icon class="menu-icon">admin_panel_settings</mat-icon>
+		<span>Admin</span>
+	</a>
+	}
+
+	<details class="side-menu-details">
+		<summary class="side-menu-summary">
+			<span>Thème</span>
+			<mat-icon class="summary-icon">expand_more</mat-icon>
+		</summary>
+		<div class="side-menu-group" role="group" aria-label="Choix du thème">
+			<button type="button" class="side-menu-button" (click)="setTheme('light')" [class.is-active]="currentTheme === 'light'">
+				Clair
+			</button>
+			<button type="button" class="side-menu-button" (click)="setTheme('ocean')" [class.is-active]="currentTheme === 'ocean'">
+				Océan
+			</button>
+
+			<button type="button" class="side-menu-button" (click)="setTheme('magenta')" [class.is-active]="currentTheme === 'magenta'">
+				Magenta
+			</button>
+			<button type="button" class="side-menu-button" (click)="setTheme('aurora')" [class.is-active]="currentTheme === 'aurora'">
+				Aurora
+			</button>
+			<button type="button" class="side-menu-button" (click)="setTheme('sky')" [class.is-active]="currentTheme === 'sky'">
+				Ciel
+			</button>
+
+			<button type="button" class="side-menu-button" (click)="setTheme('rain')" [class.is-active]="currentTheme === 'rain'">
+				Pluie
+			</button>
+			<button type="button" class="side-menu-button" (click)="setTheme('snow')" [class.is-active]="currentTheme === 'snow'">
+				Neige
+			</button>
+
+			<button type="button" class="side-menu-button" (click)="setTheme('heat')" [class.is-active]="currentTheme === 'heat'">
+				Canicule
+			</button>
+
+		</div>
+	</details>
+</nav>
+
+<button
+	class="side-menu-backdrop"
+	aria-label="Fermer le menu"
+	type="button"
+	(click)="closeSideMenu()"
+></button>
+
+<main class="page-content">
+	<router-outlet></router-outlet>
+</main>
+
+<app-footer></app-footer>

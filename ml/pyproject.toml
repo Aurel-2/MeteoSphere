@@ -1,0 +1,17 @@
+[project]
+name = "ml"
+version = "0.1.0"
+description = "Lightweight temperature prediction module"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "python-dotenv>=1.0.1",
+    "fastparquet>=2026.3.0",
+    "joblib>=1.5.2",
+    "lightgbm>=4.6.0",
+    "numpy>=2.2.6",
+    "pandas>=2.3.3",
+    "psycopg2-binary>=2.9.11",
+    "python-json-logger>=4.1.0",
+    "sqlalchemy>=2.0.49",
+]

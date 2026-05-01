@@ -1,0 +1,617 @@
+
+@use '@angular/material' as mat;
+// Couleurs pour les icônes météo Angular Material
+.icon.pluie {
+  color: #2196f3 !important; /* Bleu pluie */
+}
+.icon.humidite {
+  color: #00bcd4 !important; /* Cyan humidité */
+}
+.icon.neige {
+  color: #90caf9 !important; /* Bleu clair neige */
+}
+.icon.vent {
+  color: #4caf50 !important; /* Vert vent */
+}
+// Include theming for Angular Material with `mat.theme()`.
+// This Sass mixin will define CSS variables that are used for styling Angular Material
+// components according to the Material 3 design spec.
+// Learn more about theming and how to use it for your application's
+// custom components at https://material.angular.dev/guide/theming
+
+html {
+  height: 100%;
+  @include mat.theme((
+    color: (
+      primary: mat.$azure-palette,
+      tertiary: mat.$blue-palette,
+    ),
+    typography: Roboto,
+    density: 0,
+  ));
+}
+
+body {
+  // Default the application to a light color theme. This can be changed to
+  // `dark` to enable the dark color theme, or to `light dark` to defer to the
+  // user's system settings.
+  color-scheme: light;
+
+  // Set a default background, font and text colors for the application using
+  // Angular Material's system-level CSS variables. Learn more about these
+  // variables at https://material.angular.dev/guide/system-variables
+  background-color: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+
+  // Reset the user agent margin.
+  margin: 0;
+  height: 100%;
+}
+
+
+// ====================
+// Couleurs globales thème (CSS variables)
+// ====================
+:root {
+  --color-text-main: #232e52;
+  --color-text-secondary: #4a5a7a;
+  --color-bg-main: #fff;
+  --color-bg-popup: #f8faff;
+  --spinner-color: #1976d2;
+}
+body.theme-night, .theme-night {
+  --color-text-main: #f8faff;
+  --color-text-secondary: #b6c7e3;
+  --color-bg-main: #232e52;
+  --color-bg-popup: #232e52;
+  --spinner-color: #3b82f6;
+}
+// Utilisation dans tout le projet :
+// color: var(--color-text-main);
+// background: var(--color-bg-main);
+
+// ====================
+// Angular Material theming
+// ====================
+html {
+  height: 100%;
+  @include mat.theme((
+    color: (
+      primary: mat.$azure-palette,
+      tertiary: mat.$blue-palette,
+    ),
+    typography: Roboto,
+    density: 0,
+  ));
+}
+
+body {
+  // Default the application to a light color theme. This can be changed to
+  // `dark` to enable the dark color theme, or to `light dark` to defer to the
+  // user's system settings.
+  color-scheme: light;
+
+  // Set a default background, font and text colors for the application using
+  // Angular Material's system-level CSS variables. Learn more about these
+  // variables at https://material.angular.dev/guide/system-variables
+  background-color: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+
+  margin: 0;
+  min-height: 100vh;
+}
+
+body.theme-night {
+  color-scheme: dark;
+  --app-bg:
+    radial-gradient(circle at 60% 40%, rgba(36, 44, 80, 0.22), transparent 60%),
+    linear-gradient(135deg, #11162a 0%, #1a2040 100%);
+  --app-card-bg: rgba(20, 24, 40, 0.98);
+  --app-card-border: rgba(36, 44, 80, 0.22);
+  --app-text: #e6eaf6;
+  --app-muted: #8fa2c7;
+  --app-primary: #3b4a7e;
+  --app-primary-strong: #1e2746;
+  --app-input-bg: #181c2e;
+  --app-input-border: #23294a;
+  --app-header-bg: linear-gradient(180deg, #10142a 0%, #181e36 100%);
+  --app-header-text: #e6eaf6;
+  --app-search-bg: rgba(20, 24, 40, 0.96);
+  --app-search-border: rgba(36, 44, 80, 0.32);
+  --app-search-shadow: 0 12px 26px rgba(36, 44, 80, 0.18);
+  /* Accent: bleu électrique pour éléments actifs */
+  --app-accent: #3b82f6;
+}
+
+body {
+  font-family: 'Roboto', Arial, sans-serif;
+}
+
+
+:root {
+  --color-text-main: #232e52;
+  --color-text-secondary: #4a5a7a;
+  --color-bg-main: #fff;
+  --color-bg-popup: #f8faff;
+}
+
+body.theme-night, .theme-night {
+  --color-text-main: #f8faff;
+  --color-text-secondary: #b6c7e3;
+  --color-bg-main: #232e52;
+  --color-bg-popup: #232e52;
+}
+
+// Utilisation dans tout le projet :
+// color: var(--color-text-main);
+// background: var(--color-bg-main);
+:root {
+  --color-text-main: #232e52;
+  --color-text-secondary: #4a5a7a;
+  --color-bg-main: #fff;
+  --color-bg-popup: #f8faff;
+}
+
+body.theme-night, .theme-night {
+  --color-text-main: #f8faff;
+  --color-text-secondary: #b6c7e3;
+  --color-bg-main: #232e52;
+  --color-bg-popup: #232e52;
+}
+
+// Utilisation dans tout le projet :
+// color: var(--color-text-main);
+// background: var(--color-bg-main);
+
+// Include theming for Angular Material with `mat.theme()`.
+// This Sass mixin will define CSS variables that are used for styling Angular Material
+// components according to the Material 3 design spec.
+// Learn more about theming and how to use it for your application's
+// custom components at https://material.angular.dev/guide/theming
+
+html {
+  height: 100%;
+  @include mat.theme((
+    color: (
+      primary: mat.$azure-palette,
+      tertiary: mat.$blue-palette,
+    ),
+    typography: Roboto,
+    density: 0,
+  ));
+}
+
+body {
+  // Default the application to a light color theme. This can be changed to
+  // `dark` to enable the dark color theme, or to `light dark` to defer to the
+  // user's system settings.
+  color-scheme: light;
+
+  // Set a default background, font and text colors for the application using
+  // Angular Material's system-level CSS variables. Learn more about these
+  // variables at https://material.angular.dev/guide/system-variables
+  background-color: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+
+body.theme-night {
+  color-scheme: dark;
+  --app-bg:
+    radial-gradient(circle at 60% 40%, rgba(36, 44, 80, 0.22), transparent 60%),
+    linear-gradient(135deg, #11162a 0%, #1a2040 100%);
+  --app-card-bg: rgba(20, 24, 40, 0.98);
+  --app-card-border: rgba(36, 44, 80, 0.22);
+  --app-text: #e6eaf6;
+  --app-muted: #8fa2c7;
+  --app-primary: #3b4a7e;
+  --app-primary-strong: #1e2746;
+  --app-input-bg: #181c2e;
+  --app-input-border: #23294a;
+  --app-header-bg: linear-gradient(180deg, #10142a 0%, #181e36 100%);
+  --app-header-text: #e6eaf6;
+  --app-search-bg: rgba(20, 24, 40, 0.96);
+  --app-search-border: rgba(36, 44, 80, 0.32);
+  --app-search-shadow: 0 12px 26px rgba(36, 44, 80, 0.18);
+  /* Accent: bleu électrique pour éléments actifs */
+  --app-accent: #3b82f6;
+}
+  // Reset the user agent margin.
+  margin: 0;
+  height: 100%;
+}
+// (doublon supprimé, déjà présent en haut du fichier)
+
+@import 'leaflet/dist/leaflet.css';
+
+html {
+  height: 100%;
+  @include mat.theme((
+    color: (
+      primary: mat.$azure-palette,
+      tertiary: mat.$blue-palette,
+    ),
+    typography: Roboto,
+    density: 0,
+  ));
+}
+
+body {
+  color-scheme: light;
+
+  background: var(--app-bg);
+  --app-bg: linear-gradient(135deg, #eef4ff 0%, #f9fbff 50%, #f2f6ff 100%);
+  --app-card-bg: #ffffff;
+  --app-card-border: rgba(47, 127, 209, 0.08);
+  --app-text: #1e2a50;
+  --app-muted: #6b7897;
+  --app-primary: #2f7fd1;
+  --app-primary-strong: #1e5a9b;
+  --app-input-bg: #f7f9fc;
+  --app-input-border: #e0e7f3;
+  --app-header-bg: linear-gradient(180deg, #1e2a50);
+  --app-header-text: #ffffff;
+  --app-header-height: 45px;
+  --app-footer-height: 56px;
+  --app-search-height: 64px;
+  --app-sticky-gap: 0px;
+  --app-search-bg: rgba(255, 255, 255, 0.9);
+  --app-search-border: rgba(47, 127, 209, 0.22);
+  --app-search-shadow: 0 12px 26px rgba(15, 23, 42, 0.14);
+  --app-glass-bg: rgba(255, 255, 255, 0.6);
+  --app-glass-border: rgba(255, 255, 255, 0.5);
+  --app-glass-shadow: rgba(30, 42, 80, 0.15);
+  color: var(--app-text);
+  font: var(--mat-sys-body-medium);
+
+
+  margin: 0;
+  min-height: 100vh;
+  overflow-y: auto;
+}
+
+html,
+body {
+  overflow-x: hidden;
+  overscroll-behavior: none;
+}
+
+.page-content {
+  height: 100vh !important;
+  overflow-y: auto !important;
+}
+
+
+app-root {
+  display: block;
+  min-height: 100%;
+  background: var(--app-bg);
+}
+
+body.theme-light {
+  --app-bg:
+    linear-gradient(135deg, #eef4ff 0%, #f9fbff 50%, #f2f6ff 100%);
+  --app-card-bg: #ffffff;
+  --app-card-border: rgba(47, 127, 209, 0.08);
+  --app-text: #1e2a50;
+  --app-muted: #6b7897;
+  --app-primary: #2f7fd1;
+  --app-primary-strong: #1e5a9b;
+  --app-input-bg: #f7f9fc;
+  --app-input-border: #e0e7f3;
+  --app-header-bg: linear-gradient(180deg, #1e2a50);
+  --app-header-text: #ffffff;
+}
+
+body.theme-aurora {
+  --app-bg:
+    radial-gradient(circle at 15% 15%, rgba(106, 205, 255, 0.35), transparent 45%),
+    radial-gradient(circle at 80% 20%, rgba(173, 255, 208, 0.35), transparent 50%),
+    radial-gradient(circle at 20% 80%, rgba(132, 115, 255, 0.25), transparent 55%),
+    linear-gradient(135deg, #e9f3ff 0%, #f6fbff 45%, #f2f7ff 100%);
+  --app-card-bg: rgba(255, 255, 255, 0.9);
+  --app-card-border: rgba(47, 127, 209, 0.12);
+  --app-text: #1b2544;
+  --app-muted: #657297;
+  --app-primary: #2f7fd1;
+  --app-primary-strong: #1e5a9b;
+  --app-input-bg: #f7f9fc;
+  --app-input-border: #dce6f5;
+  --app-header-bg: linear-gradient(180deg, #1e2a50);
+  --app-header-text: #ffffff;
+  --app-search-bg: rgba(255, 255, 255, 0.92);
+  --app-search-border: rgba(47, 127, 209, 0.2);
+  --app-search-shadow: 0 12px 26px rgba(15, 23, 42, 0.14);
+}
+
+body.theme-dark {
+  color-scheme: dark;
+  --app-bg:
+    radial-gradient(circle at 20% 20%, rgba(47, 127, 209, 0.15), transparent 45%),
+    linear-gradient(135deg, #0f172a 0%, #111827 55%, #0b1220 100%);
+  --app-card-bg: rgba(17, 24, 39, 0.9);
+  --app-card-border: rgba(148, 163, 184, 0.18);
+  --app-text: #e2e8f0;
+  --app-muted: #94a3b8;
+  --app-primary: #60a5fa;
+  --app-primary-strong: #3b82f6;
+  --app-input-bg: rgba(15, 23, 42, 0.7);
+  --app-input-border: rgba(148, 163, 184, 0.25);
+  --app-header-bg: linear-gradient(180deg, #0b1220);
+  --app-header-text: #e2e8f0;
+  --app-glass-bg: rgba(15, 23, 42, 0.7);
+  --app-glass-border: rgba(148, 163, 184, 0.25);
+  --app-glass-shadow: rgba(0, 0, 0, 0.35);
+  --app-search-bg: rgba(15, 23, 42, 0.82);
+  --app-search-border: rgba(148, 163, 184, 0.35);
+  --app-search-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+  /* Variables héritées par les composants (cartes, popups) */
+  --color-text-main: #e2e8f0;
+  --color-text-secondary: #94a3b8;
+  --color-bg-main: #111827;
+  --color-bg-popup: #1e293b;
+  --spinner-color: #60a5fa;
+  color: var(--app-text);
+  background: var(--app-bg);
+}
+
+/* Angular Material 3 : surfaces sombres (sinon cartes/menus restent clairs) */
+html:has(body.theme-dark) {
+  --mat-sys-background: #0f172a;
+  --mat-sys-surface: #111827;
+  --mat-sys-on-surface: #e2e8f0;
+  --mat-sys-on-surface-variant: #94a3b8;
+  --mat-sys-surface-container: #1e293b;
+  --mat-sys-surface-container-high: #334155;
+  --mat-sys-surface-container-low: #1e293b;
+  --mat-sys-surface-container-lowest: #0f172a;
+  --mat-sys-surface-container-highest: #3d4a5c;
+  --mat-sys-surface-bright: #1e293b;
+  --mat-sys-surface-dim: #0f172a;
+  --mat-sys-outline: #64748b;
+  --mat-sys-outline-variant: #475569;
+  --mat-sys-surface-variant: #334155;
+  --mat-sys-on-background: #e2e8f0;
+  --mat-sys-primary: #60a5fa;
+  --mat-sys-on-primary: #0f172a;
+  --mat-sys-primary-container: #1e3a8a;
+  --mat-sys-on-primary-container: #dbeafe;
+  --mat-sys-inverse-surface: #e2e8f0;
+  --mat-sys-inverse-on-surface: #1e293b;
+  --mat-sys-secondary: #94a3b8;
+  --mat-sys-on-secondary: #0f172a;
+  --mat-sys-secondary-container: #334155;
+  --mat-sys-on-secondary-container: #e2e8f0;
+}
+
+body.theme-ocean {
+  --app-bg:
+    radial-gradient(circle at 20% 15%, rgba(0, 153, 255, 0.25), transparent 45%),
+    radial-gradient(circle at 85% 20%, rgba(0, 200, 180, 0.22), transparent 50%),
+    linear-gradient(135deg, #e6f6ff 0%, #eafaf8 50%, #e7f2ff 100%);
+  --app-card-bg: rgba(255, 255, 255, 0.92);
+  --app-card-border: rgba(0, 148, 204, 0.15);
+  --app-text: #0f2b3d;
+  --app-muted: #57748a;
+  --app-primary: #008ad1;
+  --app-primary-strong: #0071b3;
+  --app-input-bg: #f1fbff;
+  --app-input-border: #cfe8f7;
+  --app-header-bg: linear-gradient(180deg, #0b2234);
+  --app-header-text: #e2f4ff;
+  --app-search-bg: rgba(255, 255, 255, 0.9);
+  --app-search-border: rgba(0, 148, 204, 0.25);
+  --app-search-shadow: 0 12px 26px rgba(8, 47, 73, 0.18);
+}
+
+body.theme-sunset {
+  --app-bg:
+    radial-gradient(circle at 20% 15%, rgba(255, 138, 89, 0.28), transparent 45%),
+    radial-gradient(circle at 80% 20%, rgba(255, 204, 112, 0.35), transparent 55%),
+    linear-gradient(135deg, #fff1e6 0%, #fff7ea 50%, #ffeef5 100%);
+  --app-card-bg: rgba(255, 255, 255, 0.94);
+  --app-card-border: rgba(255, 160, 122, 0.2);
+  --app-text: #3f2a2a;
+  --app-muted: #8b6b65;
+  --app-primary: #ff8a59;
+  --app-primary-strong: #e76a3c;
+  --app-input-bg: #fff7f2;
+  --app-input-border: #ffd6c8;
+  --app-header-bg: linear-gradient(180deg, #ffb37a, #ff9a5f);
+  --app-header-text: #4a2a1d;
+  --app-search-bg: rgba(255, 255, 255, 0.92);
+  --app-search-border: rgba(255, 160, 122, 0.35);
+  --app-search-shadow: 0 12px 26px rgba(63, 42, 42, 0.18);
+}
+
+body.theme-magenta {
+  --app-bg:
+    radial-gradient(circle at 18% 18%, rgba(255, 105, 180, 0.35), transparent 45%),
+    radial-gradient(circle at 82% 20%, rgba(186, 85, 211, 0.35), transparent 55%),
+    radial-gradient(circle at 25% 85%, rgba(255, 182, 193, 0.35), transparent 55%),
+    linear-gradient(135deg, #ff66cc 0%, #b000ff 55%, #ff9ad5 100%);
+  --app-card-bg: rgba(255, 255, 255, 0.92);
+  --app-card-border: rgba(255, 105, 180, 0.25);
+  --app-text: #3a1a3a;
+  --app-muted: #7a4a7a;
+  --app-primary: #ff3ea5;
+  --app-primary-strong: #c116a9;
+  --app-input-bg: #fff1f9;
+  --app-input-border: #ffc3e4;
+  --app-header-bg: linear-gradient(180deg, #4c1d95);
+  --app-header-text: #ffe9f5;
+  --app-search-bg: rgba(255, 255, 255, 0.9);
+  --app-search-border: rgba(255, 105, 180, 0.35);
+  --app-search-shadow: 0 12px 28px rgba(58, 26, 58, 0.22);
+}
+
+body.theme-sky {
+  --app-bg:
+    radial-gradient(circle at 20% 15%, rgba(125, 211, 252, 0.35), transparent 45%),
+    radial-gradient(circle at 80% 20%, rgba(56, 189, 248, 0.3), transparent 55%),
+    linear-gradient(135deg, #eaf6ff 0%, #f3f9ff 50%, #edf5ff 100%);
+  --app-card-bg: rgba(255, 255, 255, 0.94);
+  --app-card-border: rgba(56, 189, 248, 0.2);
+  --app-text: #0f2d3f;
+  --app-muted: #5a7a8c;
+  --app-primary: #0ea5e9;
+  --app-primary-strong: #0284c7;
+  --app-input-bg: #f0f8ff;
+  --app-input-border: #cfe8f8;
+  --app-header-bg: linear-gradient(180deg, #0f2a3c);
+  --app-header-text: #e7f6ff;
+  --app-search-bg: rgba(255, 255, 255, 0.92);
+  --app-search-border: rgba(56, 189, 248, 0.35);
+  --app-search-shadow: 0 12px 26px rgba(8, 47, 73, 0.18);
+}
+
+body.theme-storm {
+  --app-bg:
+    radial-gradient(circle at 18% 18%, rgba(100, 116, 139, 0.3), transparent 45%),
+    radial-gradient(circle at 82% 20%, rgba(71, 85, 105, 0.35), transparent 55%),
+    linear-gradient(135deg, #0f172a 0%, #111827 55%, #0b1220 100%);
+  --app-card-bg: rgba(17, 24, 39, 0.92);
+  --app-card-border: rgba(148, 163, 184, 0.22);
+  --app-text: #e2e8f0;
+  --app-muted: #94a3b8;
+  --app-primary: #94a3b8;
+  --app-primary-strong: #e2e8f0;
+  --app-input-bg: rgba(15, 23, 42, 0.7);
+  --app-input-border: rgba(148, 163, 184, 0.3);
+  --app-header-bg: linear-gradient(180deg, #0b1220);
+  --app-header-text: #e2e8f0;
+  --app-search-bg: rgba(15, 23, 42, 0.84);
+  --app-search-border: rgba(148, 163, 184, 0.3);
+  --app-search-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+}
+
+body.theme-frost {
+  --app-bg:
+    radial-gradient(circle at 20% 15%, rgba(186, 230, 253, 0.35), transparent 45%),
+    radial-gradient(circle at 85% 25%, rgba(224, 231, 255, 0.45), transparent 55%),
+    linear-gradient(135deg, #f5f7ff 0%, #f7fbff 55%, #eef3ff 100%);
+  --app-card-bg: rgba(255, 255, 255, 0.96);
+  --app-card-border: rgba(129, 140, 248, 0.18);
+  --app-text: #1e293b;
+  --app-muted: #64748b;
+  --app-primary: #6366f1;
+  --app-primary-strong: #4338ca;
+  --app-input-bg: #f4f6ff;
+  --app-input-border: #dbe3ff;
+  --app-header-bg: linear-gradient(180deg, #1e1b4b);
+  --app-header-text: #eef2ff;
+  --app-search-bg: rgba(255, 255, 255, 0.94);
+  --app-search-border: rgba(129, 140, 248, 0.3);
+  --app-search-shadow: 0 12px 26px rgba(49, 46, 129, 0.18);
+}
+
+body.theme-rain {
+  --app-bg:
+    radial-gradient(circle at 15% 20%, rgba(59, 130, 246, 0.25), transparent 45%),
+    radial-gradient(circle at 85% 25%, rgba(14, 116, 144, 0.25), transparent 55%),
+    linear-gradient(135deg, #e7eef7 0%, #f0f4fb 55%, #e6edf7 100%);
+  --app-card-bg: rgba(255, 255, 255, 0.95);
+  --app-card-border: rgba(59, 130, 246, 0.18);
+  --app-text: #0f172a;
+  --app-muted: #5b6b85;
+  --app-primary: #2563eb;
+  --app-primary-strong: #1d4ed8;
+  --app-input-bg: #eef3fa;
+  --app-input-border: #d7e2f2;
+  --app-header-bg: linear-gradient(180deg, #0f1f3a);
+  --app-header-text: #e6f0ff;
+  --app-search-bg: rgba(255, 255, 255, 0.92);
+  --app-search-border: rgba(59, 130, 246, 0.25);
+  --app-search-shadow: 0 12px 26px rgba(30, 58, 138, 0.18);
+}
+
+body.theme-snow {
+  --app-bg:
+    radial-gradient(circle at 20% 20%, rgba(226, 232, 240, 0.7), transparent 45%),
+    radial-gradient(circle at 80% 25%, rgba(186, 230, 253, 0.45), transparent 55%),
+    linear-gradient(135deg, #f7faff 0%, #f1f5ff 55%, #e9f1ff 100%);
+  --app-card-bg: rgba(255, 255, 255, 0.96);
+  --app-card-border: rgba(148, 163, 184, 0.18);
+  --app-text: #1e293b;
+  --app-muted: #64748b;
+  --app-primary: #60a5fa;
+  --app-primary-strong: #3b82f6;
+  --app-input-bg: #f3f6ff;
+  --app-input-border: #dee7ff;
+  --app-header-bg: linear-gradient(180deg, #1e293b);
+  --app-header-text: #e2e8f0;
+  --app-search-bg: rgba(255, 255, 255, 0.94);
+  --app-search-border: rgba(96, 165, 250, 0.28);
+  --app-search-shadow: 0 12px 26px rgba(30, 64, 175, 0.16);
+}
+
+body.theme-fog {
+  --app-bg:
+    radial-gradient(circle at 20% 15%, rgba(203, 213, 225, 0.55), transparent 45%),
+    radial-gradient(circle at 80% 25%, rgba(226, 232, 240, 0.55), transparent 55%),
+    linear-gradient(135deg, #eef2f6 0%, #f4f6f9 55%, #eef2f6 100%);
+  --app-card-bg: rgba(255, 255, 255, 0.95);
+  --app-card-border: rgba(148, 163, 184, 0.2);
+  --app-text: #1f2937;
+  --app-muted: #6b7280;
+  --app-primary: #64748b;
+  --app-primary-strong: #475569;
+  --app-input-bg: #f2f4f8;
+  --app-input-border: #dbe2ea;
+  --app-header-bg: linear-gradient(180deg, #1f2937);
+  --app-header-text: #e5e7eb;
+  --app-search-bg: rgba(255, 255, 255, 0.92);
+  --app-search-border: rgba(148, 163, 184, 0.28);
+  --app-search-shadow: 0 12px 26px rgba(31, 41, 55, 0.16);
+}
+
+body.theme-heat {
+  --app-bg:
+    radial-gradient(circle at 20% 15%, rgba(254, 215, 170, 0.6), transparent 45%),
+    radial-gradient(circle at 80% 20%, rgba(253, 186, 116, 0.45), transparent 55%),
+    linear-gradient(135deg, #fff4e5 0%, #fff1d6 55%, #ffe9cc 100%);
+  --app-card-bg: rgba(255, 255, 255, 0.94);
+  --app-card-border: rgba(249, 115, 22, 0.2);
+  --app-text: #3f2a2a;
+  --app-muted: #8b6b65;
+  --app-primary: #f97316;
+  --app-primary-strong: #ea580c;
+  --app-input-bg: #fff4e8;
+  --app-input-border: #ffd6c0;
+  --app-header-bg: linear-gradient(180deg, #ffb866, #ff9a45);
+  --app-header-text: #4a2816;
+  --app-search-bg: rgba(255, 255, 255, 0.92);
+  --app-search-border: rgba(249, 115, 22, 0.32);
+  --app-search-shadow: 0 12px 26px rgba(63, 42, 42, 0.18);
+}
+
+body.theme-light,
+body.theme-aurora,
+body.theme-dark,
+body.theme-ocean,
+body.theme-sunset,
+body.theme-magenta,
+body.theme-sky,
+body.theme-storm,
+body.theme-frost,
+body.theme-rain,
+body.theme-snow,
+body.theme-fog,
+body.theme-heat {
+  background: var(--app-bg);
+}
+
+.cdk-overlay-container {
+  z-index: 900;
+  top: var(--app-header-height);
+  bottom: var(--app-footer-height);
+}
+
+.cdk-overlay-pane {
+  max-height: calc(100vh - var(--app-header-height) - var(--app-footer-height));
+}
+
+body {
+  font-family: 'Roboto', Arial, sans-serif;
+}

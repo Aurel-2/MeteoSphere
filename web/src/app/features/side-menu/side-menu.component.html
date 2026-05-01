@@ -1,0 +1,58 @@
+<!-- Minimal side menu -->
+<nav class="side-menu" role="navigation" aria-label="Navigation principale">
+  <ul class="menu-list">
+    <li>
+      <button class="menu-btn menu-current" (click)="onCurrentClick()" title="Actuel">
+        <mat-icon>wb_sunny</mat-icon>
+        <span class="label">Actuel</span>
+      </button>
+    </li>
+    <li>
+      <button class="menu-btn" (click)="onHourlyClick()" title="À l’heure">
+        <mat-icon>calendar_view_day</mat-icon>
+        <span class="label">À l’heure</span>
+      </button>
+    </li>
+    <li>
+      <button class="menu-btn" (click)="onDetailsClick()" title="Détails">
+        <mat-icon>pie_chart</mat-icon>
+        <span class="label">Détails</span>
+      </button>
+    </li>
+    <li>
+      <button class="menu-btn" (click)="onMapsClick()" title="Cartes">
+        <mat-icon>place</mat-icon>
+        <span class="label">Cartes</span>
+      </button>
+    </li>
+    <li>
+      <button class="menu-btn" (click)="onMonthlyClick()" title="Mensuelle">
+        <mat-icon>grid_on</mat-icon>
+        <span class="label">Mensuelle</span>
+      </button>
+    </li>
+    <li>
+      <button class="menu-btn" (click)="onTrendsClick()" title="Tendances">
+        <mat-icon>show_chart</mat-icon>
+        <span class="label">Tendances</span>
+      </button>
+    </li>
+    <li>
+      <button class="menu-btn" (click)="onNewsClick()" title="Recommandations">
+        <mat-icon>article</mat-icon>
+        <span class="label">Recommandations</span>
+      </button>
+    </li>
+  </ul>
+
+  <div class="side-menu-divider" aria-hidden="true"></div>
+
+  <div class="side-footer">
+    <button class="icon-btn" (click)="onScrollTopClick()" title="Haut">
+      <mat-icon>arrow_upward</mat-icon>
+    </button>
+    <button class="icon-btn" (click)="onRefreshClick()" title="Rafraîchir">
+      <mat-icon>refresh</mat-icon>
+    </button>
+  </div>
+</nav>

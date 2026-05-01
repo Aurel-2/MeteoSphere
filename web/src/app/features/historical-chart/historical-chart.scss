@@ -1,0 +1,270 @@
+.historical-chart-container #historicalChart {
+  max-height: 400px;
+}
+.historical-chart-container {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  padding: 24px 20px;
+  margin-top: 32px;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: auto;
+}
+.chart-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-bottom: 16px;
+}
+.chart-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  min-width: 0;
+}
+.chart-month-selector,
+.chart-year-selector {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  min-width: 0;
+}
+.chart-type-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.chart-type-selector button {
+  background: #f7f7f7;
+  border: none;
+  border-radius: 6px;
+  font-size: clamp(13px, 2.2vw, 15px);
+  font-weight: 600;
+  color: #222;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.chart-type-selector button.selected {
+  background: #d97706;
+  color: #fff;
+}
+.correlation-button-group {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-start;
+}
+.correlation-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  min-width: 240px;
+  background: var(--correlation-soft, #fff);
+  border: 1px solid var(--correlation-border, #c0d3f7);
+  border-radius: 12px;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
+  padding: 8px;
+}
+.correlation-option {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  color: #232e52;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 0.98em;
+  font-weight: 500;
+  cursor: pointer;
+}
+.correlation-option:hover,
+.correlation-option.selected {
+  background: color-mix(in srgb, var(--correlation-accent, #d97706) 12%, white);
+  color: var(--correlation-accent, #d97706);
+}
+.chart-title-underline {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-bottom: 2px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.chart-title {
+  font-size: clamp(1rem, 2.8vw, 20px);
+  font-weight: 700;
+  color: #222;
+  position: relative;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  max-width: 100%;
+}
+
+.chart-title-bar {
+  width: 48px;
+  height: 4px;
+  background: #f9a825;
+  margin-top: 2px;
+  border-radius: 2px;
+}
+
+.chart-year-selector {
+  max-width: min(120px, 100%);
+  margin-right: 8px;
+}
+.chart-year-selector select {
+  width: 50%;
+}
+
+.correlation-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 16px;
+  margin: 6px 0 18px 0;
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--correlation-soft, rgba(239, 246, 255, 0.95)), color-mix(in srgb, var(--correlation-soft, rgba(239, 246, 255, 0.95)) 65%, white));
+  border: 1px solid var(--correlation-border, rgba(191, 219, 254, 0.9));
+}
+.correlation-hero-copy {
+  flex: 1;
+  min-width: 0;
+}
+.correlation-eyebrow {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--correlation-accent, #6366f1);
+  margin-bottom: 6px;
+}
+.correlation-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.correlation-title {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  color: color-mix(in srgb, var(--correlation-accent, #1e3a8a) 78%, black);
+}
+.correlation-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid var(--correlation-border, rgba(191, 219, 254, 0.95));
+  color: #334155;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.correlation-analysis {
+  margin: 12px 0 0 0;
+  max-width: 68ch;
+  color: #475569;
+  line-height: 1.5;
+  font-size: 1rem;
+  font-weight: 400;
+}
+.correlation-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(120px, 1fr));
+  gap: 10px;
+  min-width: 340px;
+}
+.correlation-stat-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid var(--correlation-border, rgba(191, 219, 254, 0.9));
+}
+.stat-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.stat-value {
+  font-size: 0.98rem;
+  color: #0f172a;
+}
+
+.historical-chart-surface {
+  border-radius: 18px;
+  background: linear-gradient(180deg, #ffffff, color-mix(in srgb, var(--correlation-soft, #f8fbff) 48%, white));
+  border: 1px solid var(--correlation-border, rgba(226, 232, 240, 0.9));
+  padding: 12px 14px 6px 10px;
+  min-height: 420px;
+}
+
+.historical-chart-surface #historicalChart {
+  height: 400px !important;
+}
+
+:host-context(body.theme-dark) .chart-title,
+:host-context(body.theme-dark) .chart-title-underline,
+:host-context(body.theme-dark) .chart-month-selector label,
+:host-context(body.theme-dark) .chart-year-selector label {
+  color: var(--app-text, #e2e8f0);
+}
+
+:host-context(body.theme-dark) .historical-chart-container,
+:host-context(body.theme-dark) .historical-chart-surface {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.92) 0%, rgba(30, 41, 59, 0.88) 100%);
+  border-color: rgba(71, 85, 105, 0.55);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+}
+
+:host-context(body.theme-dark) .chart-type-selector button,
+:host-context(body.theme-dark) .correlation-badge,
+:host-context(body.theme-dark) .correlation-stat-card,
+:host-context(body.theme-dark) .correlation-dropdown,
+:host-context(body.theme-dark) .correlation-option {
+  background: rgba(30, 41, 59, 0.82);
+  color: var(--app-text, #e2e8f0);
+  border-color: rgba(148, 163, 184, 0.28);
+}
+
+// Limite la hauteur du menu mat-select
+::ng-deep .mat-select-panel {
+  max-height: 80px;
+}
+
+@media (max-width: 640px) {
+  .correlation-button-group {
+    width: 100%;
+  }
+  .correlation-dropdown {
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    min-width: 0;
+  }
+  .correlation-hero {
+    flex-direction: column;
+    padding: 16px;
+  }
+  .correlation-stats {
+    min-width: 0;
+    grid-template-columns: 1fr;
+  }
+}
+

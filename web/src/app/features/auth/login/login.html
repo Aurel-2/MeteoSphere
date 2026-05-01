@@ -1,0 +1,43 @@
+<div class="login-page">
+  <div class="login-card">
+
+    <div class="login-header">
+      <div class="login-logo">
+        <span class="login-logo-icon">☁️</span>
+        <span class="login-logo-text">Météo Sphère</span>
+      </div>
+      <h1>Connexion</h1>
+      <p>Accédez à votre espace</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="login()" class="login-form" autocomplete="on">
+
+      <label class="field">
+        <span>Email</span>
+        <input type="email" formControlName="email" placeholder="ex: votreMail@email.com" />
+      </label>
+
+      <label class="field">
+        <span>Mot de passe</span>
+        <input type="password" formControlName="password" placeholder="••••••••" />
+      </label>
+
+
+      <button type="submit" class="btn-primary" [disabled]="submitting">
+        {{ submitting ? 'Connexion...' : 'Se connecter' }}
+      </button>
+
+      <div *ngIf="errorMessage" class="error-msg">
+        <span class="error-icon">!</span>
+        {{ errorMessage }}
+      </div>
+
+    </form>
+
+    <div class="login-footer">
+      <span>Pas encore de compte ?</span>
+      <button type="button" class="link" routerLink="/register">Créer un compte</button>
+    </div>
+
+  </div>
+</div>

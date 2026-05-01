@@ -1,0 +1,283 @@
+.geo-heatmaps-section {
+  display: grid;
+  gap: 22px;
+  margin: 34px 0 34px;
+}
+
+.geo-heatmaps-header {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+
+.geo-heatmaps-header__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.geo-heatmaps-header__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.geo-heatmaps-header__label {
+  display: inline-flex;
+  align-items: center;
+  color: #64748b;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.geo-heatmaps-header h2 {
+  margin: 0;
+  font-size: clamp(1.25rem, 2.6vw, 2rem);
+  color: #1e293b;
+}
+
+.geo-heatmaps-overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  align-content: start;
+}
+
+.geo-heatmaps-overview-wrap,
+.geo-heatmaps-search {
+  display: grid;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  box-shadow: 0 10px 30px rgba(148, 163, 184, 0.1);
+}
+
+.geo-heatmaps-overview-wrap {
+  gap: 6px;
+  padding: 12px 18px;
+}
+
+.geo-heatmaps-panel-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.geo-heatmaps-search {
+  gap: 10px;
+}
+
+.geo-heatmaps-search__label {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.geo-heatmaps-search__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.geo-heatmaps-search__row input {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: #fff;
+  font-size: 0.95rem;
+  color: #0f172a;
+}
+
+.geo-heatmaps-search__row input:focus {
+  outline: none;
+  border-color: rgba(37, 99, 235, 0.55);
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+}
+
+.geo-heatmaps-search__action {
+  border: 0;
+  border-radius: 14px;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, #1d4ed8, #2563eb);
+  color: #fff;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.geo-heatmaps-search__action--ghost {
+  background: rgba(241, 245, 249, 0.95);
+  color: #334155;
+}
+
+.geo-heatmaps-search__hint {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #64748b;
+}
+
+.geo-heatmaps-search__status {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.geo-heatmaps-search__status[data-state='open'] {
+  background: rgba(22, 163, 74, 0.12);
+  color: #166534;
+}
+
+.geo-heatmaps-search__status[data-state='closed'] {
+  background: rgba(148, 163, 184, 0.18);
+  color: #475569;
+}
+
+.geo-heatmaps-search__status[data-state='missing'] {
+  background: rgba(245, 158, 11, 0.15);
+  color: #92400e;
+}
+
+.overview-pill {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-height: 62px;
+  padding: 6px 16px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(248, 250, 252, 0.96));
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  box-shadow: 0 8px 24px rgba(148, 163, 184, 0.08);
+}
+
+.overview-pill strong {
+  font-size: 1.2rem;
+  color: #0f172a;
+}
+
+.overview-pill span {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 6px;
+  font-size: 0.84rem;
+  line-height: 1;
+  white-space: nowrap;
+  color: #64748b;
+}
+
+.overview-pill span mat-icon {
+  width: 0.95rem;
+  height: 0.95rem;
+  font-size: 0.95rem;
+}
+
+.overview-pill--open span mat-icon {
+  color: #16a34a;
+}
+
+.overview-pill--closed span mat-icon {
+  color: #dc2626;
+}
+
+.geo-heatmaps-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+@media (max-width: 980px) {
+  .geo-heatmaps-header__top {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .geo-heatmaps-header__bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .geo-heatmaps-overview {
+    grid-template-columns: 1fr;
+  }
+
+  .geo-heatmaps-overview-wrap,
+  .geo-heatmaps-search {
+    padding: 14px;
+  }
+
+  .geo-heatmaps-search__row {
+    flex-direction: column;
+  }
+}
+
+:host-context(body.theme-dark) .geo-heatmaps-header__label,
+:host-context(body.theme-dark) .geo-heatmaps-panel-title,
+:host-context(body.theme-dark) .geo-heatmaps-search__hint,
+:host-context(body.theme-dark) .overview-pill span {
+  color: #94a3b8;
+}
+
+:host-context(body.theme-dark) .geo-heatmaps-header h2,
+:host-context(body.theme-dark) .overview-pill strong {
+  color: #f8fafc;
+}
+
+:host-context(body.theme-dark) .geo-heatmaps-overview-wrap,
+:host-context(body.theme-dark) .geo-heatmaps-search {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.94) 0%, rgba(26, 35, 53, 0.94) 100%);
+  border-color: rgba(71, 85, 105, 0.58);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 14px 28px rgba(0, 0, 0, 0.22);
+}
+
+:host-context(body.theme-dark) .geo-heatmaps-search__row input {
+  background: rgba(30, 41, 59, 0.92);
+  border-color: rgba(148, 163, 184, 0.3);
+  color: #f8fafc;
+}
+
+:host-context(body.theme-dark) .geo-heatmaps-search__row input::placeholder {
+  color: #94a3b8;
+}
+
+:host-context(body.theme-dark) .geo-heatmaps-search__action--ghost {
+  background: rgba(30, 41, 59, 0.92);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+}
+
+:host-context(body.theme-dark) .geo-heatmaps-search__status[data-state='open'] {
+  background: rgba(34, 197, 94, 0.16);
+  color: #86efac;
+}
+
+:host-context(body.theme-dark) .geo-heatmaps-search__status[data-state='closed'] {
+  background: rgba(148, 163, 184, 0.16);
+  color: #cbd5e1;
+}
+
+:host-context(body.theme-dark) .geo-heatmaps-search__status[data-state='missing'] {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fcd34d;
+}
+
+:host-context(body.theme-dark) .overview-pill {
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.92));
+  border-color: rgba(71, 85, 105, 0.58);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 10px 22px rgba(0, 0, 0, 0.18);
+}
