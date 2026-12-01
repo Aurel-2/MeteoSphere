@@ -14,7 +14,7 @@ RAW_DIR: Final[Path] = BASE_DIR / "raw"
 STAGING_DIR: Final[Path] = BASE_DIR / "staging"
 CLEAN_DIR: Final[Path] = BASE_DIR / "clean"
 
-for d in (RAW_DIR, STAGING_DIR, CLEAN_DIR, LOG_DIR):
+for d in (BASE_DIR, RAW_DIR, STAGING_DIR, CLEAN_DIR, LOG_DIR):
     d.mkdir(parents=True, exist_ok=True)
 
 # Départements

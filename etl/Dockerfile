@@ -27,6 +27,4 @@ RUN useradd -u 1000 -m appuser && \
 
 USER appuser
 
-EXPOSE 9990
-
-CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "9990"]
+CMD ["python", "-m", "pipelines.orchestrator"]

@@ -3,7 +3,7 @@
 Ce module Python constitue le moteur de données de Météo Sphère. 
 Il assure la collecte, la transformation et l'intégration des données historiques météorologiques dans la base de données PostgreSQL. 
 
-Le service expose une interface de contrôle via FastAPI et propose un orchestrateur en ligne de commande pour les opérations manuelles ou planifiées.
+Le service propose un orchestrateur en ligne de commande pour les opérations manuelles ou planifiées.
 
 > **Note importante** : Le module ETL est interdépendant des autres services. 
 > Il nécessite notamment une instance PostgreSQL active et correctement initialisée (voir `infra/postgresql`) pour le stockage définitif des données.
@@ -71,13 +71,6 @@ La variable `API_KEY` contient la clé d'authentification pour Météo France.
 
 ## Utilisation
 
-### Interface API (Recommandée)
-
-Une interface Swagger complète est disponible sur le port 9990 à l'adresse `http://localhost:9990/docs`. 
-
-Elle permet de déclencher individuellement ou globalement les pipelines via des appels HTTP POST.
-
-
 ### Orchestrateur CLI
 
 Pour les besoins de maintenance ou de développement, l'orchestrateur peut être lancé directement en ligne de commande. 
@@ -99,9 +92,6 @@ python pipelines/orchestrator.py --pipeline all
 La structure du module reflète sa logique de traitement par étapes (Extraction, Transformation, Chargement).
 
 ```text
-├── api/                # Endpoints FastAPI pour le lancement des pipelines
-│   ├── routes/         # Définition des routes API
-│   └── runner/         # Logique d'exécution asynchrone
 ├── config/             # Paramètres de connexion et chemins
 ├── data/               # Stockage local temporaire (CSV, Parquet)
 │   ├── raw/            # Données brutes téléchargées

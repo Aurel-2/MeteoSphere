@@ -77,46 +77,6 @@
         }
       </div>
     </article>
-
-    <article class="card pipeline-card">
-      <div class="section-header">
-        <h3>Pipeline ETL</h3>
-        <span>Exécution</span>
-      </div>
-
-      <p class="pipeline-description">
-        Lance un traitement ciblé et affiche le retour du service ETL.
-      </p>
-
-      <div class="pipeline-control">
-        <label for="pipeline-select">Type de pipeline</label>
-        <div class="etl-control">
-          <select id="pipeline-select" [(ngModel)]="selectedPipeline" [disabled]="pipelineRunning">
-            @for (p of pipelineList; track p) {
-              <option [value]="p">{{ p }}</option>
-            }
-          </select>
-          <button type="button" class="btn-primary" (click)="runSelectedPipeline()" [disabled]="pipelineRunning">
-            {{ pipelineRunning ? 'Exécution...' : 'Lancer' }}
-          </button>
-        </div>
-      </div>
-
-      @if (pipelineMessage) {
-        <div class="console-output" role="log" aria-live="polite">
-          <span class="console-cursor">&gt;</span> {{ pipelineMessage }}
-        </div>
-      }
-
-      <div class="steps-list">
-        <h4>Étapes</h4>
-        <ul>
-          @for (step of pipelineSteps; track step) {
-            <li>{{ step }}</li>
-          }
-        </ul>
-      </div>
-    </article>
   </section>
 
   <section class="section">

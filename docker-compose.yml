@@ -18,21 +18,6 @@ services:
       timeout: 5s
       retries: 5
 
-  pgadmin:
-    image: dpage/pgadmin4:latest
-    container_name: pgadmin
-    restart: unless-stopped
-    environment:
-      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
-      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
-      SCRIPT_NAME: /pgadmin
-    volumes:
-      - pgadmin_data:/var/lib/pgadmin
-    depends_on:
-      - postgres
-    networks:
-      - api_net
-
   etl:
     container_name: etl
     build:
@@ -160,12 +145,9 @@ services:
       - web
       - grafana
       - prometheus
-      - etl
-      - pgadmin
 
 volumes:
   pg_data:
-  pgadmin_data:
   prometheus_data:
   grafana_data:
   etl_data:

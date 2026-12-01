@@ -59,16 +59,6 @@ interface UserListWrapper {
   totalPages: number;
 }
 
-interface PipelineListResponse {
-  runner: string[];
-}
-
-interface PipelineRunResponse {
-  pipeline: string;
-  success: boolean;
-  error?: string;
-}
-
 @Component({
   selector: 'app-admin',
   imports: [CommonModule, FormsModule],
@@ -84,21 +74,13 @@ export class Admin implements OnInit {
   private readonly stationService = inject(StationService);
 
   readonly apiUrl = '/api/swagger-ui/index.html';
-  readonly etlBaseUrl = '/etl/';
-  readonly etlUrl = '/etl/docs';
   readonly grafanaUrl = '/grafana/';
   readonly prometheusUrl = '/prometheus/';
-  readonly pgAdminUrl = '/pgadmin/';
 
   loading = true;
   readonly probeIssues = signal<string[]>([]);
   private refreshNonce = 0;
   lastRefreshAt = '--:--:--';
-  pipelineRunning = false;
-  pipelineMessage = '';
-  selectedPipeline = 'all';
-
-  pipelineList: string[] = ['all', 'station', 'monthly', 'daily'];
 
   regions: Region[] = [];
   topStationsByAltitude: StationResponse[] = [];
@@ -116,15 +98,9 @@ export class Admin implements OnInit {
 
   kpis: KpiCard[] = [];
   systems: SystemCheck[] = [];
-  pipelineSteps = [
-    'station : liste des stations.',
-    'monthly : données historiques mensuelles.',
-    'daily : données historiques journalières.'
-  ];
 
   ngOnInit(): void {
     this.refreshDashboard();
-    this.loadPipelineList();
   }
 
   refreshDashboard(): void {
@@ -228,13 +204,6 @@ export class Admin implements OnInit {
             url: this.apiUrl,
           },
           {
-            key: 'etl',
-            label: 'ETL FastAPI',
-            status: 'ok',
-            hint: 'Pilotage via bouton de lancement pipeline.',
-            url: this.etlUrl,
-          },
-          {
             key: 'prometheus',
             label: 'Prometheus',
             status: 'warn',
@@ -248,51 +217,9 @@ export class Admin implements OnInit {
             hint: 'Statut non sondé depuis le navigateur pour éviter les erreurs CORS.',
             url: this.grafanaUrl,
           },
-          {
-            key: 'pgadmin',
-            label: 'PgAdmin',
-            status: 'warn',
-            hint: 'Interface d\'administration PostgreSQL.',
-            url: this.pgAdminUrl,
-          },
         ];
 
         this.lastRefreshAt = new Date().toLocaleTimeString();
-      });
-  }
-
-  runSelectedPipeline(): void {
-    if (!this.selectedPipeline || this.pipelineRunning) {
-      return;
-    }
-
-    this.pipelineRunning = true;
-    this.pipelineMessage = 'Lancement du pipeline en cours...';
-
-    this.http
-      .post<PipelineRunResponse>(
-        `${this.etlBaseUrl}historic/${this.selectedPipeline}`,
-        {}
-      )
-      .pipe(
-        catchError(() => {
-          this.pipelineMessage = 'Echec du lancement pipeline (service ETL indisponible).';
-          this.pipelineRunning = false;
-          return of(null);
-        })
-      )
-      .subscribe((result) => {
-        if (!result) {
-          return;
-        }
-
-        this.pipelineMessage = result.success
-          ? `Pipeline ${result.pipeline} termine avec succes.`
-          : `Pipeline ${result.pipeline} en erreur: ${result.error ?? 'erreur inconnue'}`;
-        this.pipelineRunning = false;
-        if (result.success) {
-          this.refreshDashboard();
-        }
       });
   }
 
@@ -313,21 +240,6 @@ export class Admin implements OnInit {
       ...this.usersWrapper,
       page: 1,
     };
-  }
-
-  private loadPipelineList(): void {
-    this.http
-      .get<PipelineListResponse>(`${this.etlBaseUrl}historic/list_pipelines`)
-      .pipe(
-        catchError(() => of({ runner: ['all', 'station', 'monthly', 'daily'] }))
-      )
-      .subscribe((result) => {
-        const list = result.runner?.length ? result.runner : ['all', 'station', 'monthly', 'daily'];
-        this.pipelineList = list;
-        if (!list.includes(this.selectedPipeline)) {
-          this.selectedPipeline = list[0] ?? 'all';
-        }
-      });
   }
 
   private setUsersWrapper(users: UserTableRow[]): void {

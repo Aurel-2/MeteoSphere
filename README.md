@@ -12,7 +12,7 @@ Le projet est structuré en quatre composants principaux :
 - **Web** : une interface web basé sur Angular pour la visualisation interactive des données.
 - **API** : un backend Spring Boot pour la gestion des données et la sécurité.
 - **ETL** : des pipelines Python pour la collecte et le traitement des données.
-- **Infra** : une stack d'infrastructure comprenant PostgreSQL, le monitoring (Prometheus, Grafana, Loki) et des outils de gestion (pgAdmin).
+- **Infra** : une stack d'infrastructure comprenant PostgreSQL et le monitoring (Prometheus, Grafana, Loki).
 
 ---
 
@@ -22,7 +22,7 @@ Le projet est structuré en quatre composants principaux :
 |-----------|----------------------|-----------------|---------------|
 | **Frontend** | TypeScript / Angular 21 | npm | Chart.js, Leaflet, Angular Material |
 | **Backend** | Java 21 / Spring Boot 3.5 | Maven | Spring Security, JPA, MapStruct, SpringDoc |
-| **ETL** | Python 3.13 / FastAPI | uv / pip | Pandas, SQLAlchemy, Uvicorn |
+| **ETL** | Python 3.13 | uv / pip | Pandas, SQLAlchemy |
 | **Base de données** | PostgreSQL 15 | - | - |
 | **Observabilité** | Prometheus, Grafana, Loki, Promtail | - | - |
 
@@ -67,9 +67,7 @@ docker-compose ps
 
 - **Frontend** : [http://localhost:80](http://localhost:80)
 - **API (Swagger UI)** : [http://localhost:8080/swagger-ui/index.html](http://localhost:8080/swagger-ui/index.html)
-- **API ETL** : [http://localhost:9990/docs](http://localhost:9990/docs)
 - **Grafana** : [http://localhost:3000](http://localhost:3000) (Défaut : admin/admin)
-- **pgAdmin** : [http://localhost:9876](http://localhost:9876)
 - **Prometheus** : [http://localhost:9090](http://localhost:9090)
 
 ---
@@ -110,7 +108,7 @@ Situé dans `/web` :
 Le composant ETL gère l'ingestion des données (températures, précipitations, etc.) via plusieurs pipelines (stations, mensuel, quotidien).
 Une `API_KEY` est requise dans votre fichier `.env`.
 
-Les pipelines peuvent être lancés soit via l'API (FastAPI) sur le port 9990 soit manuellement via le script orchestrateur.
+Les pipelines peuvent être lancés manuellement via le script orchestrateur.
 Il est également possible de les lancer en boucle en précisant un intervalle (ex: `--interval 360` pour toutes les 6min).
 
 ```bash
@@ -129,7 +127,6 @@ Variables clés dans `.env` :
 - `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` : identifiants de la base de données.
 - `JWT_SECRET`, `JWT_EXPIRATION` : paramètres d'authentification.
 - `API_KEY` : requise pour la récupération des stations météo dans l'ETL.
-- `PGADMIN_EMAIL`, `PGADMIN_PASSWORD` : accès à pgAdmin.
 
 ---
 
