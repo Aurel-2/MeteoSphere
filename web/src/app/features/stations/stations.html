@@ -1,4 +1,4 @@
-﻿<div class="st-shell">
+<div class="st-shell">
 
   <!-- Bannière erreur -->
   @if (hasError) {
@@ -68,20 +68,6 @@
         >
           <mat-icon>{{ favoritesOnlyFilter() ? 'star' : 'star_outline' }}</mat-icon>
           <span>Mes favoris</span>
-        </button>
-
-        <button
-          type="button"
-          class="f-pill f-pill-toggle predictions"
-          [class.active]="predictionsOnlyFilter()"
-          [disabled]="!isLoggedIn"
-          (click)="togglePredictionsOnlyFilter()"
-          [attr.aria-pressed]="predictionsOnlyFilter()"
-          [attr.aria-label]="predictionsOnlyFilter() ? 'Afficher toutes les stations' : 'Afficher uniquement les stations avec prédiction'"
-          [title]="isLoggedIn ? 'Afficher uniquement les stations avec prédiction' : 'Connectez-vous pour filtrer les prédictions'"
-        >
-          <mat-icon>{{ predictionsOnlyFilter() ? 'science' : 'science' }}</mat-icon>
-          <span>Prédictions</span>
         </button>
 
         <span class="f-spacer"></span>

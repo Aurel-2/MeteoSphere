@@ -1,4 +1,4 @@
-﻿$r-sm:   6px;
+$r-sm:   6px;
 $r-md:   10px;
 $r-lg:   14px;
 $r-pill: 999px;
@@ -137,15 +137,6 @@ $t:      150ms ease;
 
       mat-icon {
         color: #d97706;
-      }
-    }
-
-    &.predictions.active {
-      border-color: color-mix(in srgb, #3b82f6 55%, var(--app-input-border));
-      background: color-mix(in srgb, #3b82f6 14%, var(--app-input-bg));
-
-      mat-icon {
-        color: #2563eb;
       }
     }
 
@@ -725,122 +716,6 @@ $t:      150ms ease;
     color: var(--color-text-secondary);
 
     strong { color: var(--color-text-main); font-weight: 600; }
-  }
-
-  .station-popup-forecast {
-    margin-top: 10px;
-    padding-top: 10px;
-    border-top: 1px solid color-mix(in srgb, var(--app-card-border) 70%, transparent);
-  }
-
-  .station-popup-forecast__title {
-    margin-bottom: 7px;
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--app-muted);
-  }
-
-  .station-popup-forecast__loading,
-  .station-popup-forecast__idle,
-  .station-popup-forecast__empty {
-    font-size: 11.5px;
-    color: var(--color-text-secondary);
-    line-height: 1.45;
-  }
-
-  .station-popup-forecast__locked {
-    display: grid;
-    gap: 6px;
-    padding: 8px 10px;
-    border-radius: $r-md;
-    background: color-mix(in srgb, var(--app-primary) 10%, var(--color-bg-popup));
-    border: 1px solid color-mix(in srgb, var(--app-primary) 20%, var(--app-card-border));
-  }
-
-  .station-popup-forecast__locked-title {
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--app-primary-strong);
-  }
-
-  .station-popup-forecast__locked-text {
-    font-size: 11.5px;
-    line-height: 1.45;
-    color: var(--color-text-secondary);
-  }
-
-  .station-popup-forecast__login-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: fit-content;
-    padding: 6px 10px;
-    border-radius: 999px;
-    background: var(--app-primary);
-    color: var(--app-header-text);
-    font-size: 11px;
-    font-weight: 700;
-    text-decoration: none;
-    transition: transform 0.15s ease, background 0.15s ease;
-
-    &:hover {
-      transform: translateY(-1px);
-      background: var(--app-primary-strong);
-    }
-  }
-
-  .station-popup-forecast__main {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 8px 10px;
-    border-radius: $r-md;
-    background: color-mix(in srgb, var(--app-primary) 8%, var(--color-bg-popup));
-    border: 1px solid color-mix(in srgb, var(--app-primary) 18%, var(--app-card-border));
-  }
-
-  .station-popup-forecast__date {
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--color-text-main);
-    text-transform: capitalize;
-  }
-
-  .station-popup-forecast__temp {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--app-primary-strong);
-    white-space: nowrap;
-  }
-
-  .station-popup-forecast__list {
-    display: grid;
-    gap: 6px;
-    margin-top: 8px;
-  }
-
-  .station-popup-forecast__item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    font-size: 11px;
-    color: var(--color-text-secondary);
-  }
-
-  .station-popup-forecast__item-date {
-    text-transform: capitalize;
-  }
-
-  .station-popup-forecast__item-temp {
-    font-weight: 700;
-    color: var(--color-text-main);
-    white-space: nowrap;
   }
 }
 

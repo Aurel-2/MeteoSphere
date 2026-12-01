@@ -33,29 +33,3 @@ scrape_configs:
           table:
       - output:
           source: msg
-
-  # --- Logs du ML (LightGBM) ---
-  - job_name: meteosphere_ml
-    static_configs:
-      - targets:
-          - localhost
-        labels:
-          job: ml
-          env: production
-          __path__: /var/log/ml/*.log
-
-    pipeline_stages:
-      - json:
-          expressions:
-            level: level
-            ts: timestamp
-            msg: message
-            model: model_name
-      - timestamp:
-          source: ts
-          format: RFC3339
-      - labels:
-          level:
-          model:
-      - output:
-          source: msg

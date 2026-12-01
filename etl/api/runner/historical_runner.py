@@ -14,7 +14,6 @@ def run_by_name(pipeline_name: str) -> bool | None:
         "daily": orchestrator.run_daily_pipeline,
         "monthly": orchestrator.run_monthly_pipeline,
         "all": orchestrator.run_all_pipelines,
-        'realtime': orchestrator.run_realtime_pipeline,
 
     }
 

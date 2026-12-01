@@ -44,7 +44,6 @@ public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Excepti
             .requestMatchers(HttpMethod.GET, "/api/stations/**").permitAll()
             .requestMatchers(HttpMethod.GET, "/api/regions/**").permitAll()
             .requestMatchers(HttpMethod.GET, "/api/departments/**").permitAll()
-            .requestMatchers(HttpMethod.GET, "/api/realtime/**").permitAll()
             .requestMatchers("/actuator/**").permitAll()
             
             .requestMatchers(
@@ -57,7 +56,6 @@ public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Excepti
 
             .requestMatchers(HttpMethod.GET, "/api/exports/**").authenticated()
             .requestMatchers("/api/users/me", "/api/user/me").authenticated()
-            .requestMatchers(HttpMethod.GET, "/api/predictions/**").authenticated()
 
             .requestMatchers("/api/users/**", "/api/user/**").hasRole("ADMIN")
 

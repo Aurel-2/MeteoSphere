@@ -119,8 +119,7 @@ export class Admin implements OnInit {
   pipelineSteps = [
     'station : liste des stations.',
     'monthly : données historiques mensuelles.',
-    'daily : données historiques journalières.',
-    'realtime : données en temps réel.'
+    'daily : données historiques journalières.'
   ];
 
   ngOnInit(): void {
@@ -320,10 +319,10 @@ export class Admin implements OnInit {
     this.http
       .get<PipelineListResponse>(`${this.etlBaseUrl}historic/list_pipelines`)
       .pipe(
-        catchError(() => of({ runner: ['all', 'station', 'monthly', 'daily', 'realtime'] }))
+        catchError(() => of({ runner: ['all', 'station', 'monthly', 'daily'] }))
       )
       .subscribe((result) => {
-        const list = result.runner?.length ? result.runner : ['all', 'station', 'monthly', 'daily', 'realtime'];
+        const list = result.runner?.length ? result.runner : ['all', 'station', 'monthly', 'daily'];
         this.pipelineList = list;
         if (!list.includes(this.selectedPipeline)) {
           this.selectedPipeline = list[0] ?? 'all';

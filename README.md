@@ -1,6 +1,6 @@
 # Météo Sphère
 
-Météo Sphère est une application pour la visualisation et l'analyse de données météorologiques historiques et en temps réel de la France. 
+Météo Sphère est une application pour la visualisation et l'analyse de données météorologiques historiques de la France. 
 
 Elle dispose d'une architecture avec un pipeline de données complet, une API backend, un frontend et une stack de monitoring.
 
@@ -8,11 +8,10 @@ Elle dispose d'une architecture avec un pipeline de données complet, une API ba
 
 ## Vue d'ensemble
 
-Le projet est structuré en cinq composants principaux :
+Le projet est structuré en quatre composants principaux :
 - **Web** : une interface web basé sur Angular pour la visualisation interactive des données.
 - **API** : un backend Spring Boot pour la gestion des données et la sécurité.
 - **ETL** : des pipelines Python pour la collecte et le traitement des données.
-- **ML** : un module d'apprentissage ML pour la prédiction de la température.
 - **Infra** : une stack d'infrastructure comprenant PostgreSQL, le monitoring (Prometheus, Grafana, Loki) et des outils de gestion (pgAdmin).
 
 ---
@@ -24,7 +23,6 @@ Le projet est structuré en cinq composants principaux :
 | **Frontend** | TypeScript / Angular 21 | npm | Chart.js, Leaflet, Angular Material |
 | **Backend** | Java 21 / Spring Boot 3.5 | Maven | Spring Security, JPA, MapStruct, SpringDoc |
 | **ETL** | Python 3.13 / FastAPI | uv / pip | Pandas, SQLAlchemy, Uvicorn |
-| **ML** | Python 3.13 | uv / pip | LightGBM, Pandas, scikit-learn |
 | **Base de données** | PostgreSQL 15 | - | - |
 | **Observabilité** | Prometheus, Grafana, Loki, Promtail | - | - |
 
@@ -36,7 +34,7 @@ Le projet est structuré en cinq composants principaux :
 - (Optionnel pour le développement local)
   - Java 21 (JDK)
   - Node.js (v22+)
-  - Python 3.13 (ETL) et 3.10 (ML)
+  - Python 3.13 (ETL)
   - Maven 3.9+
 
 ---
@@ -82,7 +80,6 @@ docker-compose ps
 ├── web/                  # Frontend TypeScript/Angular
 ├── api/                  # Backend Java/Spring Boot  
 ├── etl/                  # Pipelines ETL (Python)
-├── ml/                   # Module d'apprentissage automatique (Python)
 ├── infra/                # Configurations d'infrastructure
 │   ├── postgresql/       # Scripts d'initialisation DB
 │   ├── prometheus/       # Config Monitoring
@@ -110,7 +107,7 @@ Situé dans `/web` :
 - `npm run test` : axécuter les tests Angular
 
 ### ETL & Pipelines
-Le composant ETL gère l'ingestion des données (températures, précipitations, etc.) via plusieurs pipelines (stations, mensuel, temps réel).
+Le composant ETL gère l'ingestion des données (températures, précipitations, etc.) via plusieurs pipelines (stations, mensuel, quotidien).
 Une `API_KEY` est requise dans votre fichier `.env`.
 
 Les pipelines peuvent être lancés soit via l'API (FastAPI) sur le port 9990 soit manuellement via le script orchestrateur.
@@ -121,15 +118,8 @@ Il est également possible de les lancer en boucle en précisant un intervalle (
 docker-compose exec etl python pipelines/orchestrator.py --pipeline all
 docker-compose exec etl python pipelines/orchestrator.py --pipeline station
 docker-compose exec etl python pipelines/orchestrator.py --pipeline monthly
-docker-compose exec etl python pipelines/orchestrator.py --pipeline realtime
-docker-compose exec etl python pipelines/orchestrator.py --pipeline realtime --interval 360
+docker-compose exec etl python pipelines/orchestrator.py --pipeline daily
 ```
-
-### Module ML (Prédiction)
-Situé dans `/ml` :
-Module pour entraîner un modèle LightGBM et produire une prédiction quotidienne :
-- `python scripts/training.py` : entraîne le modèle et sauvegarde l'artefact.
-- `python scripts/deploy.py` : produit la prédiction et l'insère en base (lancé par cron `infra/server/meteo-prediction.cron`).
 
 ---
 
@@ -153,10 +143,7 @@ docker-compose exec postgres psql -U admin -d meteo-sphere
 ### Commandes SQL utiles
 - `\dt` : Lister les tables
 - `SELECT COUNT(*) FROM observation_monthly;` : vérifier les données historiques mensuelles
-- `SELECT COUNT(*) FROM observation_realtime;` : vérifier les données ingérées en temps réel
-- `SELECT refresh_observation_daily();` : agrège le temps réel (J-1) et met à jour `observation_daily`
-
-Un script d'initialisation dédié est ajouté dans `infra/postgresql/05_refresh_observation_daily.sql`.
+- `SELECT COUNT(*) FROM observation_daily;` : vérifier les données historiques quotidiennes
 
 ### Observabilité
 - **Prometheus** : récupère les métriques de l'API et de la base de données.

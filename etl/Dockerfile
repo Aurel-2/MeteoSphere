@@ -29,4 +29,4 @@ USER appuser
 
 EXPOSE 9990
 
-CMD ["sh", "-c", "python3 -m pipelines.orchestrator --pipeline realtime --interval 360 & uvicorn api.main:app --host 0.0.0.0 --port 9990"]
+CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "9990"]

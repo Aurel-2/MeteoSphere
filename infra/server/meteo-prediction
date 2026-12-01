@@ -1,4 +1,0 @@
-SHELL=/bin/bash
-PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-
-0 6 * * * root cd /opt/meteosphere && mkdir -p /opt/meteosphere/ml/logs && docker compose run --rm etl python pipelines/orchestrator.py --pipeline daily >> /opt/meteosphere/ml/logs/prediction-cron.log 2>&1 && docker compose run --rm ml python scripts/deploy.py >> /opt/meteosphere/ml/logs/prediction-cron.log 2>&1

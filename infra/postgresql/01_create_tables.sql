@@ -150,42 +150,6 @@ CREATE TABLE OBSERVATION_DAILY
         UNIQUE (station_code, date)
 );
 
--- =========================================================
--- TABLE OBSERVATION_REALTIME : Real-time observations per station
--- =========================================================
-CREATE TABLE OBSERVATION_REALTIME
-(
-    id_realtime      INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    station_code     VARCHAR(255) NOT NULL,
-    observation_time TIMESTAMP NOT NULL,
-    temp             DOUBLE PRECISION,
-    humidity         DOUBLE PRECISION,
-    wind_speed       DOUBLE PRECISION,
-    wind_gust        DOUBLE PRECISION,
-    wind_direction   DOUBLE PRECISION,
-    pressure         DOUBLE PRECISION,
-    precip_intensity DOUBLE PRECISION,
-    created_at       TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_realtime_station
-        FOREIGN KEY (station_code)
-        REFERENCES STATION (station_code)
-        ON DELETE CASCADE
-);
-
--- =========================================================
--- TABLE TEMP_PREDICT :  weather mean temperature predict j+1
--- =========================================================
-CREATE TABLE TEMP_PREDICT
-(
-    id_predict INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    station_code VARCHAR(8) NOT NULL,
-    date DATE NOT NULL,
-    temp_pred NUMERIC(6,2),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT fk_predict FOREIGN KEY (station_code) REFERENCES STATION (station_code) ON DELETE CASCADE
-);
-
 
 -- =========================================================
 -- TABLE USER_APP : Application users

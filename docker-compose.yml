@@ -52,26 +52,6 @@ services:
     networks:
       - api_net
 
-  ml:
-    container_name: ml
-    build:
-      context: ./ml
-      dockerfile: Dockerfile
-    env_file: .env
-    environment:
-      DATA_DIR: /app/data
-      MODEL_DIR: /app/models
-      LOG_DIR: /app/logs
-    depends_on:
-      postgres:
-        condition: service_healthy
-    volumes:
-      - ml_data:/app/data
-      - ml_models:/app/models
-      - ml_logs:/app/logs
-    networks:
-      - api_net
-
   api:
     container_name: api
     build:
@@ -136,7 +116,6 @@ services:
     container_name: promtail
     volumes:
       - etl_logs:/var/log/etl:ro
-      - ml_logs:/var/log/ml:ro
       - ./infra/promtail/config.yml:/etc/promtail/config.yml
     command: -config.file=/etc/promtail/config.yml
     networks:
@@ -191,9 +170,6 @@ volumes:
   grafana_data:
   etl_data:
   etl_logs:
-  ml_data:
-  ml_models:
-  ml_logs:
 
 networks:
   api_net:

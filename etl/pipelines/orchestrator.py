@@ -4,7 +4,6 @@ import time
 from datetime import datetime
 from pathlib import Path
 from typing import Callable, Type
-from threading import Lock
 
 if __package__ is None and str(Path(__file__).resolve().parents[1]) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -18,18 +17,13 @@ from pipelines.loaders.data_loader import DataLoader
 from pipelines.transformers.obs.daily_transformer import DailyTransformer
 from pipelines.transformers.obs.monthly_transformer import MonthlyTransformer
 from pipelines.transformers.stations.station_transformer import StationTransformer
-from pipelines.extractors.obs.realtime_extractor import RealtimeExtractor
-from pipelines.transformers.obs.realtime_transformer import RealtimeTransformer
-
-# Lock global pour éviter le parallélisme
-realtime_lock = Lock()
 
 
 # Orchestrateur central de l'ETL gérant l'exécution séquentielle et journalisée des différents pipelines.
 # Cette classe centralise le lancement des extractions, transformations et chargements (ETL)
 # pour les stations, les données quotidiennes et les données mensuelles.
 class ETLOrchestrator:
-    AVAILABLE_PIPELINES = ("all", "daily", "monthly", "station", "realtime")
+    AVAILABLE_PIPELINES = ("all", "daily", "monthly", "station")
 
     def __init__(self) -> None:
         self.results: dict[str, str] = {}
@@ -102,38 +96,6 @@ class ETLOrchestrator:
             merged_path=paths.OBS_DAILY_MERGED,
         )
 
-    def run_realtime_pipeline(self) -> bool:
-        # Empêche le lancement parallèle
-        with realtime_lock:
-            self.logger.info("Starting realtime pipeline", extra=self.extra("realtime"))
-
-            try:
-                extractor = RealtimeExtractor(logger=self.logger)
-                transformer = RealtimeTransformer(logger=self.logger)
-                loader = DataLoader(database.get_connection(), logger=self.logger)
-
-                raw = extractor.extract()
-
-                if raw.empty:
-                    self.logger.warning("No realtime data")
-                    self.results["realtime"] = "success"
-                    return True
-
-                df = transformer.transform(raw)
-                loader.load_realtime(df)
-
-                self.results["realtime"] = "success"
-                return True
-
-            except Exception as e:
-                self.results["realtime"] = "failed"
-                import traceback
-                self.logger.error("Realtime pipeline failed",
-                                extra={**self.extra("realtime"), "error": str(e)})
-                self.logger.error(traceback.format_exc())  # ← ajoute cette ligne
-                return False
-
-
     def run_all_pipelines(self) -> bool:
         self.logger.info("Starting full ETL pipeline", extra=self.extra("all"))
 
@@ -144,7 +106,6 @@ class ETLOrchestrator:
         results = [
             self.run_monthly_pipeline(),
             self.run_daily_pipeline(),
-            self.run_realtime_pipeline(),
         ]
         return all(results)
 
@@ -163,10 +124,7 @@ def main() -> None:
         "all": orchestrator.run_all_pipelines,
         "monthly": orchestrator.run_monthly_pipeline,
         "daily": orchestrator.run_daily_pipeline,
-
         "station": orchestrator.run_station_pipeline,
-        "realtime": orchestrator.run_realtime_pipeline,
-
     }
 
     try:

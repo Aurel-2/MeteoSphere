@@ -1,4 +1,4 @@
-﻿﻿import {
+﻿import {
   ChangeDetectionStrategy,
   Component,
   OnDestroy,
@@ -20,11 +20,9 @@ import * as Leaflet from 'leaflet';
 
 import { RegionMapService } from '../../service/region-map.service';
 import { StationService } from '../../service/station.service';
-import { PredictionService } from '../../service/prediction.service';
 import { AuthService } from '../../core/services/auth.service';
 import { RegionMapData, StationMapData } from '../../models/region-map-data.model';
 import { StationResponse } from '../../models/station-response.model';
-import { PredictionResponse } from '../../models/prediction-response.dto';
 import { FavoriteService } from '../../core/services/favorite.service';
 import { CONFIG } from '../../../environnement/config';
 
@@ -33,12 +31,6 @@ type LeafletWithMarkerCluster = typeof Leaflet & {
 };
 
 type ExportMode = 'monthly' | 'daily';
-
-interface StationForecastPreview {
-  dateLabel: string;
-  tempLabel: string;
-  dateSort: number;
-}
 
 @Component({
   selector: 'app-stations',
@@ -54,7 +46,6 @@ export class Stations implements OnInit, OnDestroy {
 
   private readonly regionMapService = inject(RegionMapService);
   private readonly stationService = inject(StationService);
-  private readonly predictionService = inject(PredictionService);
   private readonly authService = inject(AuthService);
   private readonly http = inject(HttpClient);
   private readonly favoriteService = inject(FavoriteService);
@@ -69,15 +60,11 @@ export class Stations implements OnInit, OnDestroy {
   readonly selectedStationCode = signal<string | null>(null);
   readonly favorites = signal<number[]>([]);
   readonly favoritesOnlyFilter = signal(false);
-  readonly predictedStationCodes = signal<string[]>([]);
-  readonly predictionsOnlyFilter = signal(false);
   readonly searchQuery = signal('');
   readonly filteredStations = computed(() => {
     const query = this.searchQuery().trim().toLowerCase();
     const favoritesOnly = this.favoritesOnlyFilter();
-    const predictionsOnly = this.predictionsOnlyFilter();
     const favoriteIds = this.favorites();
-    const predictedCodes = this.predictedStationCodes();
 
     return this.stations().filter((station) => {
       const stationStatus = this.getStatusClass(station.status);
@@ -91,10 +78,6 @@ export class Stations implements OnInit, OnDestroy {
         if (!stationId || !favoriteIds.includes(stationId)) {
           return false;
         }
-      }
-
-      if (predictionsOnly && !predictedCodes.includes(station.code)) {
-        return false;
       }
 
       if (!query) {
@@ -126,8 +109,6 @@ export class Stations implements OnInit, OnDestroy {
   private subscriptions = new Subscription();
   private stationInfoMap = new Map<string, StationResponse>();
   private stationDetailCache = new Map<string, StationResponse>();
-  private stationForecastCache = new Map<string, StationForecastPreview[]>();
-  private loadingForecastStations = new Set<string>();
   private loadedDetailCodes = new Set<string>();
 
   // --- Export ---
@@ -155,7 +136,6 @@ export class Stations implements OnInit, OnDestroy {
     this.loadInitialData();
     if (this.isLoggedIn) {
       this.loadFavorites();
-      this.loadPredictions();
     }
   }
 
@@ -294,7 +274,6 @@ export class Stations implements OnInit, OnDestroy {
   }
 
   clickStation(code: string): void {
-    const canViewPredictions = this.canViewPredictions();
     const isSameSelection = this.selectedStationCode() === code;
 
     this.selectedStationCode.set(code);
@@ -308,11 +287,6 @@ export class Stations implements OnInit, OnDestroy {
 
     const cachedDetail = this.stationDetailCache.get(code) ?? this.stationInfoMap.get(code) ?? null;
     this.selectedStation.set(cachedDetail);
-
-    if (canViewPredictions) {
-      this.loadStationForecast(code);
-    }
-    this.refreshStationPopup(code);
 
     if (isSameSelection) {
       return;
@@ -455,7 +429,6 @@ export class Stations implements OnInit, OnDestroy {
 
   private buildStationPopup(station: StationMapData): string {
     const statusLabel = this.getStatusLabel(station.status);
-    const forecastContent = this.buildStationForecastContent(station.code);
 
     return `
       <article class="station-popup-card" aria-label="Station ${this.escapeHtml(station.name)}">
@@ -463,144 +436,8 @@ export class Stations implements OnInit, OnDestroy {
         <p><strong>Code:</strong> ${this.escapeHtml(station.code)}</p>
         <p><strong>Statut:</strong> ${this.escapeHtml(statusLabel)}</p>
         <p><strong>Coordonnées:</strong> ${this.escapeHtml(String(station.lat))}, ${this.escapeHtml(String(station.lng))}</p>
-        <div class="station-popup-forecast">
-          <div class="station-popup-forecast__title">Prédiction</div>
-          ${forecastContent}
-        </div>
       </article>
     `;
-  }
-
-  private loadStationForecast(code: string): void {
-    if (!this.canViewPredictions()) {
-      return;
-    }
-
-    if (this.stationForecastCache.has(code) || this.loadingForecastStations.has(code)) {
-      return;
-    }
-
-    const forecastDate = this.getTomorrowDateString();
-    this.loadingForecastStations.add(code);
-
-    this.subscriptions.add(
-      this.predictionService.getPredictionsByStationAndDate(code, forecastDate).subscribe({
-        next: (predictions) => {
-          this.stationForecastCache.set(code, this.normalizeForecasts(predictions).slice(0, 1));
-          this.loadingForecastStations.delete(code);
-          this.refreshStationPopup(code);
-        },
-        error: () => {
-          this.stationForecastCache.set(code, []);
-          this.loadingForecastStations.delete(code);
-          this.refreshStationPopup(code);
-        }
-      })
-    );
-  }
-
-  private normalizeForecasts(predictions: PredictionResponse[]): StationForecastPreview[] {
-    return predictions
-      .map((prediction) => {
-        const date = this.parseForecastDate(prediction.date);
-        return {
-          dateLabel: date ? date.toLocaleDateString('fr-FR', { weekday: 'short', day: '2-digit', month: 'short' }) : 'Date inconnue',
-          tempLabel: this.formatForecastTemperature(prediction.temp),
-          dateSort: date ? date.getTime() : 0
-        };
-      })
-      .sort((first, second) => first.dateSort - second.dateSort);
-  }
-
-  private parseForecastDate(value: string | null | undefined): Date | null {
-    if (!value) {
-      return null;
-    }
-
-    const parsed = new Date(`${value}T00:00:00`);
-    return Number.isNaN(parsed.getTime()) ? null : parsed;
-  }
-
-  private formatForecastTemperature(value: number | string | null): string {
-    if (value === null || value === '') {
-      return 'N/A';
-    }
-
-    const numericValue = typeof value === 'number' ? value : Number(value);
-    if (!Number.isFinite(numericValue)) {
-      return 'N/A';
-    }
-
-    return `${numericValue.toFixed(1)} °C`;
-  }
-
-  private getTomorrowDateString(): string {
-    const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
-
-    const year = tomorrow.getFullYear();
-    const month = `${tomorrow.getMonth() + 1}`.padStart(2, '0');
-    const day = `${tomorrow.getDate()}`.padStart(2, '0');
-
-    return `${year}-${month}-${day}`;
-  }
-
-  private buildStationForecastContent(code: string): string {
-    if (!this.canViewPredictions()) {
-      return `
-        <div class="station-popup-forecast__locked">
-          <div class="station-popup-forecast__locked-title">Accès réservé</div>
-          <div class="station-popup-forecast__locked-text">Connectez-vous pour afficher la prédiction.</div>
-          <a class="station-popup-forecast__login-link" href="/login">Se connecter</a>
-        </div>
-      `;
-    }
-
-    if (this.loadingForecastStations.has(code)) {
-      return '<div class="station-popup-forecast__loading">Chargement de la prédiction...</div>';
-    }
-
-    const forecasts = this.stationForecastCache.get(code);
-    if (!forecasts) {
-      return '<div class="station-popup-forecast__idle">Cliquez la station pour afficher la prédiction.</div>';
-    }
-
-    if (forecasts.length === 0) {
-      return '<div class="station-popup-forecast__empty">Aucune prédiction disponible.</div>';
-    }
-
-    const [tomorrowForecast] = forecasts;
-
-    return `
-      <div class="station-popup-forecast__main">
-        <div class="station-popup-forecast__date">Demain</div>
-        <div class="station-popup-forecast__temp">${this.escapeHtml(tomorrowForecast.tempLabel)}</div>
-      </div>
-    `;
-  }
-
-  private refreshStationPopup(code: string): void {
-    const marker = this.markersByCode.get(code);
-    if (!marker) {
-      return;
-    }
-
-    const station = this.filteredStations().find((item) => item.code === code);
-    if (!station) {
-      return;
-    }
-
-    const popup = marker.getPopup();
-    if (!popup) {
-      return;
-    }
-
-    popup.setContent(this.buildStationPopup(station));
-    popup.update();
-  }
-
-  private canViewPredictions(): boolean {
-    return this.authService.isLoggedIn();
   }
 
   private updateMarkerNameVisibility(): void {
@@ -695,22 +532,6 @@ export class Stations implements OnInit, OnDestroy {
     );
   }
 
-  private loadPredictions(): void {
-    const forecastDate = this.getTomorrowDateString();
-
-    this.subscriptions.add(
-      this.predictionService.getPredictionsByDate(forecastDate).subscribe({
-        next: (predictions) => {
-          const predictedCodes = Array.from(new Set(predictions.map((prediction) => prediction.stationCode)));
-          this.predictedStationCodes.set(predictedCodes);
-        },
-        error: () => {
-          this.predictedStationCodes.set([]);
-        }
-      })
-    );
-  }
-
   toggleFavorite(stationId: number | undefined): void {
     if (!this.isLoggedIn) {
       alert('Veuillez vous connecter pour gerer les favoris.');
@@ -737,14 +558,6 @@ export class Stations implements OnInit, OnDestroy {
         this.favorites.update((favoriteIds) => [...favoriteIds, stationId]);
       })
     );
-  }
-
-  togglePredictionsOnlyFilter(): void {
-    if (!this.isLoggedIn) {
-      return;
-    }
-
-    this.predictionsOnlyFilter.update((value) => !value);
   }
 
   // Export station
